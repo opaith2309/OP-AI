@@ -4,6 +4,7 @@ export const TOOLS = {
   claude: { name: 'Claude', url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
   chatgpt: { name: 'ChatGPT', url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
   gemini: { name: 'Gemini', url: () => 'https://gemini.google.com/app' },
+  perplexity: { name: 'Perplexity', url: (q) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
 };
 
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
@@ -161,6 +162,17 @@ export function buildPrompt(step, p, tool) {
       `## Task\n${[focus, ...task].filter(Boolean).join('\n')}`,
       `## Rules\n${rules.map((r) => `- ${r}`).join('\n')}`,
       `## Output format\n${format}`,
+    ].join('\n\n');
+  }
+  if (tool === 'perplexity') {
+    /* Perplexity searches the web and answers best from plain, conversational text: no tags or headings. */
+    return [
+      `Act as a ${ROLE[step]}. Search the web for the current docs and latest stable versions of the tools below before answering, and tell me if something I chose is outdated.`,
+      `About my project:\n${ctx}`,
+      ...prev.map(([l, t]) => `What we already decided in the ${l} step:\n${t}`),
+      `What I need now:\n${[focus, ...task].filter(Boolean).join('\n')}`,
+      `Please follow these rules: ${rules.join(' ')}`,
+      `How to answer: ${format}`,
     ].join('\n\n');
   }
   return [

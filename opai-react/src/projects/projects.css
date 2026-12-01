@@ -160,7 +160,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* projects page */
 .pj-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 .pj-bar select{flex:1;min-width:200px;max-width:340px}
-.pj-seg.wide3{display:grid;grid-template-columns:repeat(3,1fr)}
+.pj-seg.wide3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .pj-starters{display:grid;gap:8px;padding:12px;border-radius:16px;border:1px dashed var(--line2)}
 .pj-starters>span{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mute2)}
 .pj-starters svg{width:16px;height:16px;color:var(--warn)}

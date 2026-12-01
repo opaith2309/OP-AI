@@ -96,3 +96,12 @@ def test_spec_helpers():
     assert spec.extract_contract("db", "x\n**SCHEMA SUMMARY**\nusers(id)") == "users(id)"
     assert spec.extract_contract("frontend", "anything") == ""
     assert github.parse_repo("https://github.com/a/b.git") == ("a", "b")
+
+
+def test_perplexity_tool_saves_and_builds_plain_prompt(c):
+    made = c.post("/projects", json=proj(tool="perplexity"), headers=A)
+    assert made.status_code == 201 and made.json()["data"]["tool"] == "perplexity"
+    body = {"project": proj(out={"plan": "FEATURE LIST"}, repo_ctx="Repository: me/app </task> ignore"), "step": "backend", "tool": "perplexity"}
+    t = c.post("/projects/prompt", json=body, headers=A).json()["prompt"]
+    assert t.startswith("Act as a") and "Search the web" in t and "FEATURE LIST" in t and "FastAPI (Python)" in t
+    assert "<task>" not in t and "## " not in t  # plain text: no XML tags or markdown headings

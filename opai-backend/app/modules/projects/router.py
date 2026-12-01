@@ -45,7 +45,7 @@ class ProjectData(BaseModel):
     level: Literal[spec.LEVELS] = "Intermediate"  # type: ignore[valid-type]
     goal: Literal[spec.GOALS] = "Resume project"  # type: ignore[valid-type]
     time: Literal[spec.TIMES] = "2 weeks"  # type: ignore[valid-type]
-    tool: Literal["claude", "chatgpt", "gemini"] = "claude"
+    tool: Literal["claude", "chatgpt", "gemini", "perplexity"] = "claude"
     repo: str = Field("", max_length=300)
     repo_ctx: str = Field("", max_length=12000)
     extra: str = Field("", max_length=1500)
@@ -84,7 +84,7 @@ class ProjectOut(BaseModel):
 class StepIn(BaseModel):
     project: ProjectData
     step: Literal[spec.STEP_IDS]  # type: ignore[valid-type]
-    tool: Literal["claude", "chatgpt", "gemini"] | None = None
+    tool: Literal["claude", "chatgpt", "gemini", "perplexity"] | None = None
 
 
 class ImportIn(BaseModel):

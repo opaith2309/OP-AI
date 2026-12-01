@@ -28,6 +28,7 @@ const P = {
 };
 const I = ({ k }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[k]}</svg>;
 
+const STYLE = { claude: 'XML tags for Claude.', chatgpt: 'Markdown headings for ChatGPT.', gemini: 'labelled sections for Gemini.', perplexity: 'plain sentences for Perplexity, which searches the web as it answers.' };
 const FEEDS_TO = { plan: 'every later step', db: 'Backend and AI', backend: 'AI, Frontend and Deploy', rag: 'Frontend' };
 const OUT_HINT = { plan: 'the feature list and architecture', db: 'the SCHEMA SUMMARY', backend: 'the API CONTRACT', rag: 'the RAG CONTRACT' };
 
@@ -288,7 +289,7 @@ function Studio({ initial, offline, retry }) {
               <div className="pj-seg wide3" role="group" aria-label="AI tool">
                 {Object.entries(TOOLS).map(([k, t]) => <button type="button" key={k} className={p.tool === k ? 'on' : ''} aria-pressed={p.tool === k} onClick={() => set('tool', k)}>{t.name}</button>)}
               </div>
-              <p className="pj-note">Prompts are written in the style each tool follows best: {p.tool === 'claude' ? 'XML tags for Claude.' : p.tool === 'chatgpt' ? 'Markdown headings for ChatGPT.' : 'labelled sections for Gemini.'}</p>
+              <p className="pj-note">Prompts are written in the style each tool follows best: {STYLE[p.tool]}</p>
             </section>
 
             <section className="pj-card">
