@@ -76,3 +76,17 @@ def test_ai_provider_and_invalid_outputs(c, monkeypatch):
     def fail(*args, **kwargs): raise llm.AIUnavailable()
     monkeypatch.setattr(llm, 'complete', fail)
     assert c.post('/resume/ai', headers=A, json=body).status_code == 503
+
+
+def test_checkpoint_limit_and_membership_usage(c):
+    for rev in range(10):
+        out = save(c, rev=rev, checkpoint=f"Version {rev}")
+        assert out.status_code == 200
+    assert save(c, rev=10, checkpoint="Extra").status_code == 409
+    assert len(c.get('/resume/workspace', headers=A).json()['versions']) == 10
+    assert c.get('/resume/workspace', headers=B).json()['versions'] == []
+    own = c.get('/me/membership', headers=A).json()
+    other = c.get('/me/membership', headers=B).json()
+    assert own['plan'] == other['plan'] == 'free'
+    assert own['paid_upgrades_available'] is False
+    assert own['quotas_enforced'] is False

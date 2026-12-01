@@ -60,7 +60,7 @@ button{font:inherit;color:inherit}
 .hk-float{position:absolute;padding:9px 13px;border-radius:13px;font:500 13px/1 'Plus Jakarta Sans',sans-serif;color:var(--fg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 12px 24px -14px var(--shadow)}
 .hk-float b{font:400 20px/1 'Newsreader',Georgia,serif;margin-right:5px}
 .hk-float.a{left:14px;bottom:14px}.hk-float.b{right:14px;top:14px}
-html:not([data-theme=light]) .hk-art img,html:not([data-theme=light]) .hk-cover img,html:not([data-theme=light]) .hk-empty img{filter:brightness(.8) saturate(1.05)}
+html:not([data-theme=light]) .hk-art img,html:not([data-theme=light]) .hk-empty img{filter:brightness(.8) saturate(1.05)}
 @keyframes hk-in{from{opacity:0;transform:translateY(-14px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes hk-rise{from{opacity:0;transform:translateY(20px) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 
@@ -105,7 +105,7 @@ html:not([data-theme=light]) .hk-art img,html:not([data-theme=light]) .hk-cover 
 .hk-tag svg{width:12px;height:12px}
 mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
 
-/* compact cards with pictures */
+/* compact text-only event cards */
 .hk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .g-hackathon{--c:var(--c-hackathon)}.g-icpc{--c:var(--c-icpc)}.g-contest{--c:var(--c-contest)}
 .hk-card{--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,var(--ga),var(--gb));
@@ -117,13 +117,11 @@ mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;bor
 .hk-card.st-ended{opacity:.6}.hk-card.st-ended:hover{opacity:.92}
 .hk-card.flash{animation:hk-flash 1.9s ease-out}
 @keyframes hk-flash{0%,60%{box-shadow:0 0 0 2px var(--fg),0 26px 50px -16px var(--shadow)}100%{box-shadow:0 0 0 0 transparent}}
-.hk-cover{position:relative;height:124px;overflow:hidden;background:var(--chip)}
-.hk-cover img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
-.hk-card:hover .hk-cover img{transform:scale(1.08)}
-.hk-pill,.hk-type{position:absolute;z-index:1;padding:5px 10px;border-radius:999px;font:600 12px/1 'Plus Jakarta Sans',sans-serif;color:var(--fg);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line)}
-.hk-pill{top:10px}.hk-pill.l{left:10px}.hk-pill.r{right:10px}
+/* Keep event metadata in the normal layout, with no image placeholder. */
+.hk-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.hk-pill,.hk-type{display:inline-flex;align-items:center;max-width:100%;padding:5px 10px;border-radius:999px;font:600 12px/1.2 'Plus Jakarta Sans',sans-serif;color:var(--fg);background:var(--chip);border:1px solid var(--line)}
 .hk-pill.warm{color:var(--warn)}.hk-pill.hot{color:var(--danger)}
-.hk-type{left:10px;bottom:10px;display:inline-flex;align-items:center;gap:7px}
+.hk-type{gap:7px}
 .hk-type::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
 .hk-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 14px}
 .hk-card h3{margin:0;font:600 16.5px/1.3 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}

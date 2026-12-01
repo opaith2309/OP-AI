@@ -47,3 +47,21 @@ def test_rejects_alg_none():
     none = jwt.encode({"sub": str(uuid.uuid4()), "aud": "authenticated", "iss": ISS,
                        "exp": int(time.time()) + 600}, key=None, algorithm="none")
     assert get(none).status_code == 401
+
+
+def test_resume_and_membership_require_verified_session():
+    for method, path, body in [
+        ("GET", "/resume/workspace", None),
+        ("PUT", "/resume/workspace", {"revision": 0, "data": {}}),
+        ("DELETE", "/resume/workspace", None),
+        ("POST", "/resume/analyse", {"text": "Sample resume text with enough characters to check."}),
+        ("POST", "/resume/ai", {"task": "review", "text": "sample"}),
+        ("POST", "/resume/extract", {"filename": "test.txt", "content": "YQ=="}),
+        ("POST", "/resume/export", {"resume": {}, "format": "txt"}),
+        ("GET", "/me/membership", None),
+    ]:
+        for headers in ({}, {"Authorization": "Bearer junk"}):
+            assert client.request(method, path, headers=headers, json=body).status_code == 401
+    signed = {"Authorization": f"Bearer {token()}"}
+    assert client.get("/resume/workspace", headers=signed).status_code == 200
+    assert client.get("/me/membership", headers=signed).json()["plan"] == "free"

@@ -22,12 +22,7 @@ const STATUS = { open: 'Open', live: 'Live now', closed: 'Registration closed', 
 const RANK = { open: 0, live: 1, closed: 2, tba: 3, weekly: 4, ended: 5 };
 
 /* ---------- enrich + sort (once) ---------- */
-const IMGS = { hackathon: ['idea', 'projects', 'vault', 'network', 'research'], icpc: ['stairs', 'code'], contest: ['rings', 'planet', 'time'] };
-
-const IMG_N = {};
 const ALL = EVENTS.map((e) => {
-  const k = (IMG_N[e.t] = (IMG_N[e.t] ?? -1) + 1);
-  const img = IMGS[e.t][k % IMGS[e.t].length];
   const sd = e.s ? D(e.s) : null;
   const ed = e.e ? D(e.e) : sd;
   const dd = e.d ? D(e.d) : null;
@@ -38,7 +33,7 @@ const ALL = EVENTS.map((e) => {
   else st = dd && dd >= TODAY ? 'open' : 'ended';
   const dn = dd ? diff(TODAY, dd) : null;
   const urgency = st === 'open' && dn !== null && dn >= 0 ? (dn <= 2 ? 'hot' : dn <= 7 ? 'warm' : '') : '';
-  return { ...e, sd, ed, dd, st, dn, urgency, img };
+  return { ...e, sd, ed, dd, st, dn, urgency };
 }).sort((a, b) => {
   if (RANK[a.st] !== RANK[b.st]) return RANK[a.st] - RANK[b.st];
   const ka = a.st === 'ended' ? -(a.dd || a.sd) : (a.st === 'open' ? a.dd || a.sd : a.sd) || 0;
@@ -71,8 +66,6 @@ const Svg = ({ k, fill }) => (
 );
 
 /* ---------- helpers for the new layout ---------- */
-const cover = (e) => `/assets/landing/${e.img}.webp`;
-
 function Hl({ text, q }) {
   const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
   if (i < 0) return text;
@@ -109,7 +102,7 @@ function Hero({ ev, open, wk, onCal, jump }) {
         </div>
       </div>
       <div className="hk-art" aria-hidden="true">
-        <img src="/assets/landing/idea.webp" alt="" decoding="async" />
+        <img src="/icons/icon-192.png" alt="" decoding="async" />
         <span className="hk-float a"><b>{open}</b> open to join</span>
         <span className="hk-float b"><b>{wk}</b> close this week</span>
       </div>
@@ -155,13 +148,12 @@ function Card({ ev, i, saved, onSave, flash, q }) {
   const when = ev.st === 'open' && ev.dn !== null && ev.dn >= 0 ? left(ev.dn) : null;
   return (
     <article ref={ref} id={`ev-${ev.id}`} className={`hk-card g-${ev.t} st-${ev.st}${flash ? ' flash' : ''}`} style={{ '--i': Math.min(i, 9) }} onPointerMove={move}>
-      <div className="hk-cover">
-        <img src={cover(ev)} alt="" loading="lazy" decoding="async" />
-        <span className="hk-pill l">{chip}</span>
-        {when && <span className={`hk-pill r ${ev.urgency}`}>{when}</span>}
-        <span className="hk-type">{TYPE[ev.t]}</span>
-      </div>
       <div className="hk-body">
+        <div className="hk-card-meta">
+          <span className="hk-type">{TYPE[ev.t]}</span>
+          <span className="hk-pill">{chip}</span>
+          {when && <span className={`hk-pill ${ev.urgency}`}>{when}</span>}
+        </div>
         <h3><Hl text={ev.n} q={q} /></h3>
         <p className="hk-org"><Hl text={ev.o} q={q} /> · {ev.m}{ev.p ? `, ${ev.p}` : ''}</p>
         <div className="hk-facts">

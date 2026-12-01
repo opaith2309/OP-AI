@@ -1,28 +1,21 @@
-# OPAI — complete updated source repository
+# OPAI — consolidated frontend and backend refinement
 
-This archive contains the uploaded OPAI project with the complete membership patch applied. It preserves the existing ProjectsPage data import correction.
+Base: the latest user-provided `opai(3).zip`. This revision retains the newer Hackathons layout and Projects import fix, restores the prior pricing and KARNA brand updates, and connects the original Resume Lab UI to a dedicated authenticated backend. No redesign of the existing five Resume Lab tabs, model templates, hero, or print layout. Save/version controls are collapsible; optional AI actions use the existing card styling. Server analysis now appears directly in the existing score and keyword cards, with a labelled local preview if unavailable.
 
-## Included changes
-- Free (100 MB, 10 emails/month), Pro (₹29/month, 1 GB, 50 emails/month), Pro+ (₹99/month, 5 GB, 500 emails/month) pricing comparison.
-- Pricing page, membership page, navigation links and authenticated read-only usage endpoint.
-- Original OPAI logo in KARNA replies and animated generating state.
+## Deploy in order
+1. Back up the database, then run `opai-backend/supabase/migrations/0005_resume_workspaces.sql` in Supabase SQL Editor after migrations 0001–0004. The migration is safe to rerun on the same schema.
+2. Keep your existing `.git` directory and actual `.env` files. Copy the contents of this archive's `opai` directory over your checkout, review Git changes, and test locally. Actual private credentials, Git history, caches and test databases are excluded.
+3. On the backend, install `requirements.txt`; deploy as a Render Web Service using `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Preserve your Supabase and Groq settings. Resume Lab needs no extra object storage subscription; other existing file modules still use R2 when configured.
+4. In `opai-react`, run `npm ci`, `node --test tests/*.test.mjs` and `npm run build`. Verify Vercel root `opai-react`, output `dist`, and existing environment variables. Deploy backend before frontend.
+5. Test with two separate real accounts: save and reload a resume, restore a version, import a PDF/DOCX, run server analysis, and check account deletion/export and AI review. See `opai-backend/docs/RESUME_LAB.md`.
 
-## Setup
-Copy your existing private environment variables into the frontend/backend `.env` files as appropriate. Templates (`.env.example`) are included; actual `.env` files are intentionally omitted. Preserve your current Git repository and remote configuration when copying these files into your existing checkout.
+## Verified here
+- 68 backend tests passed, 1 skipped (SQLite and mocked external services).
+- 68 JS/JSX source files parsed, 158 case-sensitive relative imports resolved; 2 Node auth route tests passed.
+- 52 Python files parsed; 7 resume schema compatibility checks passed.
+- Full Vite build could not be run because offline npm installation lacks the cached `yallist` dependency. Live Supabase, Groq, Gmail, object storage, browser and deployment smoke tests are pending.
 
-Frontend (PowerShell):
-```
-cd opai-react
-npm ci
-npm run build
-```
-Backend: follow `opai-backend/README.md`, configure the existing Supabase/R2/AI services and install `requirements.txt`. See `render.yaml` for the existing deployment configuration.
-
-## Verification and limitations
-- Complete membership patch applied successfully.
-- 68 JavaScript/JSX files parsed, 157 relative imports resolved, 47 Python files parsed.
-- Original OPAI logo asset exists.
-- Full production build and runtime tests not verified: offline npm installation failed because dependencies were not cached.
-- Paid checkout is disabled. Paid plan activation, billing, subscription quota enforcement and proposed premium AI capabilities are not implemented. The usage dashboard reports recorded usage, not billable credit balances.
-- Existing backend storage remains dependent on configured R2; no new storage service is provisioned by this archive.
-- `.git`, private `.env` files, dependencies, caches and build outputs are excluded.
+## Scope and limits
+- Free / Pro ₹29 / Pro+ ₹99 pricing and recorded usage UI are present. Payments, paid activation, subscription quota enforcement and planned premium features are not implemented; paid checkout remains disabled.
+- Resume Lab stores private structured drafts, imported text and up to 10 named snapshots in existing Supabase Postgres. Import is capped at 2 MiB; original bytes are not retained. PDF print uses the existing frontend; DOCX/TXT use the backend. Scanned PDFs require OCR outside this module. Resume analysis is a heuristic, not a certified employer ATS score.
+- AI calls depend on a configured provider, and production costs/quotas must be verified before selling subscriptions.

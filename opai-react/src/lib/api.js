@@ -19,13 +19,19 @@ export async function api(path, { method = 'GET', body, timeout = 20000 } = {}) 
     headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+  // Ignore responses from the old account if another tab changed the active user mid-request.
+  if (localStorage.getItem('opai_uid') !== owner) throw new Error('Account changed. Reload and sign in again.');
   if (res.status === 401) {
     /* We DO have a valid Supabase session (checked above), so a 401 means the BACKEND could not verify the token
        (usually SUPABASE_URL / JWT settings on the server). Redirecting to /login here made an endless
        login <-> menu loop, so we only report it. */
     throw new Error('The server could not verify your login (check backend SUPABASE_URL).');
   }
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => ({}))).detail;
+    const message = Array.isArray(detail) ? detail.map(e => `${(e.loc || []).filter(x => x !== 'body').join('.')}: ${e.msg || 'Invalid value'}`).slice(0, 3).join('; ') : detail;
+    throw new Error(typeof message === 'string' && message ? message : `Request failed (${res.status})`);
+  }
   return res.status === 204 ? null : res.json();
 }
 

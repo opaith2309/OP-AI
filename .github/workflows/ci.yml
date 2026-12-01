@@ -18,4 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: opai-react/package-lock.json }
       - run: npm ci
+      - run: node --test tests/*.test.mjs
       - run: npm run build

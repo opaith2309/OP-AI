@@ -2,14 +2,13 @@ import './menu.css';
 import Wordmark from '../components/Wordmark.jsx';
 import './menuTheme.css';
 import MenuNav from './MenuNav.jsx';
-import AccountMenu from '../account/AccountMenu.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
 
 initTheme();
 
 /* Pages that exist so far open for real; the rest stay in demo mode (pill only). */
-const LIVE = new Set(['today', 'karna', 'feedback', 'hackathons', 'internship', 'academics', 'resume', 'projects', 'programs', 'profile']);
+const LIVE = new Set(['today', 'karna', 'feedback', 'hackathons', 'internship', 'academics', 'resume', 'projects', 'programs', 'pricing', 'membership']);
 
 function greeting() {
   const h = new Date().getHours();
@@ -36,7 +35,7 @@ export default function MenuPage() {
         <div className="vignette" />
       </div>
 
-      <div className="account-menu-controls"><ThemeToggle className="menu-theme" /><AccountMenu /></div>
+      <ThemeToggle className="menu-theme" />
 
       <header className="menu-head">
         <span className="menu-brand" role="img" aria-label="OPAI"><img src="/assets/opai-logo-96.png" alt="" width="26" height="26" /><Wordmark height={16} /></span>
