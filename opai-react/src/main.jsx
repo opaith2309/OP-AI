@@ -27,7 +27,10 @@ const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
 const Pricing = lazy(() => import('./pricing/PricingPage.jsx'));
 const Membership = lazy(() => import('./pricing/MembershipPage.jsx'));
 
+const Admin = lazy(() => import('./admin/AdminPage.jsx'));
+
 const ROUTES = {
+  '/admin': { Page: Admin, title: 'Admin · OPAI' },
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
   '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
   '/signup': { Page: Login, title: 'Sign up \u00b7 OPAI' },

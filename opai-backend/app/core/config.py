@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    admin_user_ids: str = ""  # comma-separated Supabase user UUIDs; empty disables admin
     app_env: str = "development"
     frontend_url: str = "http://localhost:5173"
     cors_origins: str = ""  # extra allowed sites, comma separated, e.g. https://opai.live,https://www.opai.live

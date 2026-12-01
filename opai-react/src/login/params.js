@@ -1,6 +1,6 @@
 const query = new URLSearchParams(window.location.search);
 const NEXT_KEY = 'opai-auth-next';
-const PAGES = new Set(['menu', 'karna', 'academics', 'iit-mail', 'projects', 'resume', 'programs', 'today', 'hackathons', 'feedback', 'review', 'membership']);
+const PAGES = new Set(['menu', 'karna', 'academics', 'iit-mail', 'projects', 'resume', 'programs', 'today', 'hackathons', 'feedback', 'review', 'membership', 'admin']);
 
 export function getInitialMode() {
   return query.get('mode') === 'signup' || /signup/i.test(window.location.pathname) ? 'up' : 'in';
