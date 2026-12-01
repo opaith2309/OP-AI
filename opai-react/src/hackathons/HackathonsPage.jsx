@@ -102,7 +102,7 @@ function Hero({ ev, open, wk, onCal, jump }) {
         </div>
       </div>
       <div className="hk-art" aria-hidden="true">
-        <img src="/assets/landing/idea.webp" alt="" decoding="async" />
+        <img src="/assets/opai-logo-96.png" alt="" decoding="async" />
         <span className="hk-float a"><b>{open}</b> open to join</span>
         <span className="hk-float b"><b>{wk}</b> close this week</span>
       </div>
