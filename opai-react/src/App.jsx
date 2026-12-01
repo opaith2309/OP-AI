@@ -6,6 +6,7 @@ import Demo from './components/Demo.jsx';
 import Gallery from './components/Gallery.jsx';
 import CTA from './components/CTA.jsx';
 import Footer from './components/Footer.jsx';
+import Pricing from './pricing/Pricing.jsx';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <HowItWorks />
         <Demo />
         <Gallery />
+        <Pricing />
         <CTA />
       </main>
       <Footer />

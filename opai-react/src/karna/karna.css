@@ -37,7 +37,11 @@
 .kr-msg.me .b{padding:11px 16px;border-radius:20px 20px 6px 20px;background:var(--chip);line-height:1.55;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .kr-msg.ai{gap:12px;align-items:flex-start}
 .kr-av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnfg);margin-top:1px}
-.kr-av svg{width:15px;height:15px}
+.kr-av img{display:block;width:28px;height:28px;object-fit:contain;border-radius:50%}
+.kr-av{background:transparent;position:relative}
+.kr-av-generating::after{content:"";position:absolute;inset:-3px;border:1.5px solid var(--mute2);border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;animation:kr-brand-spin 1.6s linear infinite;pointer-events:none}
+@keyframes kr-brand-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.kr-av-generating::after{animation:none}}
 .kr-msg.ai .b{flex:1;min-width:0;line-height:1.7;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
 .kr-msg.ai .b a{color:var(--ema);font-weight:600}
 .kr-cur::after{content:'';display:inline-block;width:7px;height:16px;margin-left:2px;vertical-align:-2px;background:var(--fg);animation:kr-bl 1s steps(2) infinite}

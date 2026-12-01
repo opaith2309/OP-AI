@@ -4,6 +4,7 @@ export const NAV_LINKS = [
   { href: '#workspaces', label: 'Workspaces' },
   { href: '#how', label: 'How it works' },
   { href: '#demo', label: 'Live demo' },
+  { href: '/pricing', label: 'Pricing' },
   { href: '#start', label: 'Get started' },
 ];
 

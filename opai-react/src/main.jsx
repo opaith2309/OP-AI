@@ -23,16 +23,14 @@ const Karna = lazy(() => import('./karna/KarnaPage.jsx'));
 const GmailCallback = lazy(() => import('./gmail/GmailCallback.jsx'));
 const Privacy = lazy(() => import('./legal/PrivacyPage.jsx'));
 const Terms = lazy(() => import('./legal/TermsPage.jsx'));
-const Account = lazy(() => import('./account/AccountPage.jsx'));
 const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
+const Pricing = lazy(() => import('./pricing/PricingPage.jsx'));
+const Membership = lazy(() => import('./pricing/MembershipPage.jsx'));
 
 const ROUTES = {
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
   '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
   '/signup': { Page: Login, title: 'Sign up \u00b7 OPAI' },
-  '/profile': { Page: Account, title: 'Profile · OPAI' },
-  '/settings': { Page: Account, title: 'Account settings · OPAI' },
-  '/account': { Page: Account, title: 'Account settings · OPAI' },
   '/menu': { Page: Menu, title: 'Menu \u00b7 OPAI' },
   '/hackathons': { Page: Hackathons, title: 'Hackathons \u00b7 OPAI' },
   '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
@@ -45,6 +43,8 @@ const ROUTES = {
   '/gmail/callback': { Page: GmailCallback, title: 'Connecting Gmail \u00b7 OPAI' },
   '/terms': { Page: Terms, title: 'Terms of Service \u00b7 OPAI' },
   '/privacy': { Page: Privacy, title: 'Privacy Policy \u00b7 OPAI' },
+  '/pricing': { Page: Pricing, title: 'Pricing · OPAI' },
+  '/membership': { Page: Membership, title: 'Membership · OPAI' },
   '/feedback': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
   '/review': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
 };
@@ -55,7 +55,7 @@ document.title = title;
 
 /* Only the landing page and the auth pages are public. Everything else needs a session; the backend re-checks the
    token on every request, so this guard is for experience, not security. */
-const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms']);
+const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms', '/pricing']);
 
 /* Mounts only once the lazy page has loaded and rendered (it sits inside <Suspense>), then tells the loading screen it may leave. */
 function Ready() {

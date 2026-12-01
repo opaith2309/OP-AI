@@ -1,8 +1,10 @@
+from datetime import datetime, timezone
+
 import requests
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from ...core.auth import current_uid, get_current_user
@@ -42,6 +44,22 @@ def update_me(body: ProfileIn, user: dict = Depends(get_current_user), db: Sessi
     p.display_name = body.display_name
     db.commit()
     return p
+
+
+@router.get("/membership")
+def membership(uid: str = Depends(current_uid), db: Session = Depends(get_db), dbs: Session = Depends(get_db_server)):
+    """Read-only usage for the authenticated owner. No billing or entitlement changes."""
+    now = datetime.now(timezone.utc)
+    day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    month = day.replace(day=1)
+    stored = db.scalar(select(func.coalesce(func.sum(Document.size_bytes), 0)).where(Document.user_id == uid, Document.status == "ready")) or 0
+    emails = dbs.scalar(select(func.count()).select_from(SentMail).where(SentMail.user_id == uid, SentMail.sent_at >= month)) or 0
+    messages = db.scalar(select(func.count()).select_from(Message).where(Message.user_id == uid, Message.role == "user", Message.created_at >= day)) or 0
+    sources = db.scalar(select(func.count()).select_from(KnowledgeSource).where(KnowledgeSource.user_id == uid)) or 0
+    return {"plan": "free", "paid_upgrades_available": False, "quotas_enforced": False,
+            "file_bytes": int(stored), "emails_logged_this_month": int(emails),
+            "messages_saved_today": int(messages), "knowledge_sources": int(sources),
+            "period_timezone": "UTC", "current_file_quota_bytes": get_settings().storage_quota_mb * 1024 * 1024}
 
 
 @router.delete("", status_code=204)

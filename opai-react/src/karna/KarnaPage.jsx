@@ -14,7 +14,6 @@ const normalize = (m) => ({ id: m.id, r: m.role === 'assistant' ? 'ai' : 'me', t
 const Ic = ({ d, children }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d ? <path d={d} /> : children}</svg>
 );
-const SPARK = <><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M19 3v4M21 5h-4" /></>;
 
 const SUGGEST = [
   'What should I work on today?',
@@ -162,7 +161,7 @@ export default function KarnaPage() {
                 <>
                   {msgs.map((m, i) => (
                     <div key={m.id} className={`kr-msg ${m.r}`}>
-                      {m.r === 'ai' && <span className="kr-av"><Ic>{SPARK}</Ic></span>}
+                      {m.r === 'ai' && <span className="kr-av"><img src="/assets/opai-logo-96.png" alt="OPAI" width="28" height="28" /></span>}
                       <div className="b-wrap" style={{ flex: m.r === 'ai' ? 1 : undefined, minWidth: 0 }}>
                         <div className="b">{m.r === 'ai' ? <Markdown t={m.t} /> : m.t}</div>
                         {m.r === 'ai' && m.sources?.length > 0 && <div className="kr-sources"><span>Retrieved sources</span>{m.sources.map(s=><details key={s.label}><summary>[{s.label}] {s.title}{s.page ? ` · p. ${s.page}` : s.kind === 'memory' ? ' · past chat' : ''}</summary><p>{s.excerpt}</p></details>)}</div>}
@@ -178,7 +177,7 @@ export default function KarnaPage() {
                   {showTyping && <div className="kr-msg me"><div className="b-wrap"><div className="b">{typing.question}</div></div></div>}
                   {showTyping && (
                     <div className="kr-msg ai">
-                      <span className="kr-av"><Ic>{SPARK}</Ic></span>
+                      <span className="kr-av kr-av-generating"><img src="/assets/opai-logo-96.png" alt="OPAI" width="28" height="28" /></span>
                       <div className="b kr-cur">{typing.full ? <Markdown t={typing.full} /> : <span className="kr-thinking"><i/><i/><i/> Thinking</span>}</div>
                     </div>
                   )}
