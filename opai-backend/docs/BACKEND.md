@@ -31,6 +31,7 @@ The Supabase **service-role key** is used in exactly one place: deleting a user'
 | karna | `/karna/conversations`, `/messages` | storage done, model call = placeholder |
 | academics | `/academics/subjects` | done (subjects); marks/backlogs later |
 | data | `GET /data`, `PUT/DELETE /data/{key}`, `DELETE /data` | done: every page's saved state lives in the account |
+| projects | `GET/POST /projects`, `PUT/DELETE /projects/{id}`, `POST /projects/prompt`, `/projects/generate/stream`, `/projects/import/github` | done: saved per account (max 20, 1 MB each), prompts built on the server, answers streamed, public GitHub repos read by the server |
 | gmail | `/gmail/connect`, `/callback`, `/status`, `/send`, `/disconnect` | done |
 | storage | `/storage/upload-url`, `/confirm`, list, `/download-url`, delete | done |
 | exams, study_workflow, internships, professors, applications, outreach, resume_lab, projects, notifications, agents | | not started |
@@ -64,3 +65,7 @@ Attaching a CV to Gmail sends (could reuse R2 documents), rate limiting on the A
 - `GET /health` = process is up. `GET /ready` = the database answers (503 if not).
 - `GET /me/export` downloads everything OPAI holds about the signed-in user (no tokens, no storage keys). `DELETE /me` works even when file storage is not set up.
 - `.github/workflows/ci.yml` runs the backend tests and the frontend build on every push.
+
+
+## Projects (Project Studio)
+Run `supabase/migrations/0004_projects.sql` first. Each step's answer ends with a CONTRACT section (SCHEMA SUMMARY / API CONTRACT / RAG CONTRACT); only that section is fed into later prompts, capped at 6,000 characters. GitHub import contacts only api.github.com for an owner/repo that passed a strict pattern; README and file contents are untrusted and wrapped as data in the prompt. Optional `GITHUB_TOKEN` (no permissions) lifts GitHub's 60 requests/hour/IP limit. Private repos need an OAuth flow like Gmail's and are not built.

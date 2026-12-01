@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
+    github_token: str = ""  # optional, read-only public access; lifts GitHub's 60 requests/hour per-IP limit for repo import
     karna_semantic: bool = False
     llm_timeout_s: float = 60.0
     ai_per_minute: int = 12

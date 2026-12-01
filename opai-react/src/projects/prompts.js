@@ -33,9 +33,9 @@ export const STARTERS = [
 
 export const newProject = (o = {}) => ({
   id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-  name: '', idea: '', level: 'Intermediate', goal: 'Resume project', time: '2 weeks', tool: 'claude', repo: '', extra: '',
+  name: '', idea: '', level: 'Intermediate', goal: 'Resume project', time: '2 weeks', tool: 'claude', repo: '', repo_ctx: '', extra: '',
   layers: { db: { on: true, picks: [], custom: '' }, backend: { on: true, picks: [], custom: '' }, rag: { on: false, picks: [], custom: '' }, frontend: { on: true, picks: [], custom: '' }, deploy: { on: true, picks: [], custom: '' } },
-  out: {}, done: {},
+  out: {}, gen: {}, done: {},
   ...o,
 });
 

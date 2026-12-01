@@ -112,3 +112,15 @@ class KnowledgeSource(Base):
     digest: Mapped[str] = mapped_column(String(64))
     chunks: Mapped[Any] = mapped_column(JSONType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Project(Base):
+    """One Project Studio project. `data` holds the idea, stack, generated answers and extracted contracts (validated on write)."""
+    __tablename__ = "projects"
+    id: Mapped[str] = mapped_column(UUID, primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(UUID, index=True)
+    name: Mapped[str] = mapped_column(String(120), default="")
+    data: Mapped[Any] = mapped_column(JSONType)
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)

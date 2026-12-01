@@ -7,7 +7,7 @@ class AIUnavailable(Exception):
     pass
 
 
-def stream(messages, *, json_mode=False):
+def stream(messages, *, json_mode=False, max_tokens=4096):
     s = get_settings()
     providers = [(s.groq_api_key, s.groq_model, 'https://api.groq.com/openai/v1')]
     for key, model, base in providers:
@@ -15,7 +15,7 @@ def stream(messages, *, json_mode=False):
             continue
         emitted = False
         try:
-            payload = {'model': model, 'messages': messages, 'stream': True, 'temperature': 0.3, 'max_tokens': 4096}
+            payload = {'model': model, 'messages': messages, 'stream': True, 'temperature': 0.3, 'max_tokens': max_tokens}
             if json_mode:
                 payload['response_format'] = {'type': 'json_object'}
             with httpx.Client(timeout=s.llm_timeout_s) as client:
@@ -51,5 +51,5 @@ def stream(messages, *, json_mode=False):
     raise AIUnavailable('AI is unavailable. Check provider configuration or try again later.')
 
 
-def complete(messages, *, json_mode=False):
-    return ''.join(stream(messages, json_mode=json_mode))
+def complete(messages, *, json_mode=False, max_tokens=4096):
+    return ''.join(stream(messages, json_mode=json_mode, max_tokens=max_tokens))
