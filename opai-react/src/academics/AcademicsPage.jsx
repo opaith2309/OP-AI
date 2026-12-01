@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import './academics.css';
 import { api } from '../lib/api.js';
 import { stream } from '../lib/stream.js';
+import { frameBatch } from '../lib/frameBatch.js';
 import Markdown from '../karna/Markdown.jsx';
 import '../karna/markdown.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -206,7 +207,18 @@ export default function AcademicsPage() {
   const unlocked = step === 'study';
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(app)); } catch { /* private mode */ } }, [app]);
-  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' }); }, [msgs.length, busy, live, chatOpen]);
+  /* Follow the conversation only while the reader is at the bottom. Streaming updates jump instantly (a smooth scroll
+     restarted on every chunk stutters); a new message glides. Scrolling up to read pauses it; sending resumes it. */
+  const stick = useRef(true);
+  const lastCount = useRef(msgs.length);
+  const onLogScroll = () => { const el = logRef.current; if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; };
+  useEffect(() => {
+    const el = logRef.current; if (!el) return;
+    const added = msgs.length !== lastCount.current; lastCount.current = msgs.length;
+    if (added && msgs[msgs.length - 1]?.r === 'me') stick.current = true;
+    if (!stick.current) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: added && !live ? 'smooth' : 'auto' });
+  }, [msgs.length, busy, live, chatOpen]);
 
   /* ---------- canvas: layout, pan, zoom ---------- */
   const study = unlocked ? units.find((u) => u.id === studyId) : null;
@@ -364,11 +376,12 @@ export default function AcademicsPage() {
     running.current = true; setBusy(true); setLive(''); addMsgs([{r:'me',t:v}]);
     const ctl = new AbortController(); controller.current = ctl;
     let answer = '';
+    const push = frameBatch(setLive);
     try {
-      await stream('/academics/ai/chat/stream', { ...context(study), question: v.slice(0,8000), history: msgs.slice(-8).map(m=>({role:m.r === 'ai' ? 'assistant' : 'user', content:m.t.slice(0,1200)})) }, delta => { answer += delta; setLive(answer); }, ctl.signal);
+      await stream('/academics/ai/chat/stream', { ...context(study), question: v.slice(0,8000), history: msgs.slice(-8).map(m=>({role:m.r === 'ai' ? 'assistant' : 'user', content:m.t.slice(0,1200)})) }, delta => { answer += delta; push(answer); }, ctl.signal);
       addMsgs([ai(answer)]);
     } catch(e) { addMsgs([ai(ctl.signal.aborted ? 'Reply stopped.' : `AI unavailable: ${e.message}. Local study outlines remain available.`)]); }
-    finally { controller.current = null; setLive(''); running.current = false; setBusy(false); }
+    finally { push.cancel(); controller.current = null; setLive(''); running.current = false; setBusy(false); }
   };
 
   const readFile = async (file) => {
@@ -425,12 +438,13 @@ export default function AcademicsPage() {
     setAnsBusy(q.id); setAnsErr(''); setAns((s) => ({ ...s, [q.id]: '' }));
     const ctl = new AbortController(); ansCtl.current = ctl;
     let text = '';
+    const push = frameBatch((t) => setAns((s) => ({ ...s, [q.id]: t })));
     try {
-      await stream('/academics/ai/answer/stream', { ...context(study), question: q.text.slice(0, 300), marks: q.marks }, (d) => { text += d; setAns((s) => ({ ...s, [q.id]: text })); }, ctl.signal);
+      await stream('/academics/ai/answer/stream', { ...context(study), question: q.text.slice(0, 300), marks: q.marks }, (d) => { text += d; push(text); }, ctl.signal);
     } catch (e) {
       if (ctl.signal.aborted) { if (!text) setAns((s) => { const n = { ...s }; delete n[q.id]; return n; }); }
       else { setAnsErr(`AI unavailable: ${e.message}`); setAns((s) => { const n = { ...s }; if (!text) delete n[q.id]; return n; }); }
-    } finally { ansCtl.current = null; setAnsBusy(null); }
+    } finally { push.flush(); ansCtl.current = null; setAnsBusy(null); }
   };
   const activeQ = questions.find((q) => q.id === openQ);
   const sx = Math.round(view.x), sy = Math.round(view.y);
@@ -621,12 +635,12 @@ export default function AcademicsPage() {
         <header>
           <span className={`ac-badge${busy || packBusy || ansBusy ? ' live' : ''}`}><i />KARNA</span>
           <div className="ac-steps" aria-label={`Step ${STEPS.indexOf(step) + 1} of ${STEPS.length}`}>
-            {STEPS.map((s, i) => <b key={s} className={i <= STEPS.indexOf(step) ? 'on' : ''} />)}
+            {STEPS.map((s, i) => <b key={s} className={i === STEPS.indexOf(step) ? 'on cur' : i < STEPS.indexOf(step) ? 'on' : ''} />)}
           </div>
           <span className="ac-stepn">{STEPS.indexOf(step) + 1}/{STEPS.length} · {STEP_NAME[step]}</span>
           <button type="button" className="ac-x" onClick={() => setChatOpen(false)} aria-label="Collapse chat"><I k="collapse" /></button>
         </header>
-        <div className="ac-log" ref={logRef}>
+        <div className="ac-log" ref={logRef} onScroll={onLogScroll}>
           {msgs.map((m, i) => (
             <div key={i} className={`ac-msg ${m.r}`}>
               {m.r === 'ai' ? <Markdown t={m.t} /> : <p><Rich t={m.t} /></p>}
@@ -636,7 +650,7 @@ export default function AcademicsPage() {
               )}
             </div>
           ))}
-          {busy && <div className="ac-msg ai" role="status">{live ? <div className="ac-live"><Markdown t={live} /></div> : <p className="ac-dots"><i /><i /><i /></p>}</div>}
+          {busy && <div className="ac-msg ai" role="status">{live ? <div className="ac-live"><Markdown t={live} /></div> : <div className="ac-think"><p className="ac-dots"><i /><i /><i /></p><span>{step === 'study' ? 'Thinking' : 'Reading your syllabus'}</span></div>}</div>}
         </div>
         <form className="ac-in" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <textarea
