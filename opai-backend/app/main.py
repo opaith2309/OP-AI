@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables)
 from .core import startup
-from .core.config import get_settings
+from .core.config import allowed_origins, get_settings
 from .core.hardening import Harden
 from .db import Base, SessionLocal, engine
 from sqlalchemy import inspect, text
@@ -38,7 +38,7 @@ s = get_settings()
 app = FastAPI(title="OPAI API", lifespan=lifespan,
               docs_url="/docs" if s.app_env != "production" else None, redoc_url=None, openapi_url=None if s.app_env == "production" else "/openapi.json")
 app.add_middleware(Harden)  # added BEFORE CORS so it sits inside it: crash responses still get CORS headers
-app.add_middleware(CORSMiddleware, allow_origins=[s.frontend_url], allow_credentials=True,
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(s), allow_credentials=True,
                    allow_methods=["*"], allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"])
 for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, storage):
     app.include_router(r)

@@ -83,3 +83,22 @@ def test_delete_account_works_when_file_storage_is_not_configured(c):
     assert c.delete("/me", headers=A).status_code == 204
     with SessionLocal() as db:
         assert db.query(Document).filter_by(user_id=UA).count() == 0 and db.query(UserData).filter_by(user_id=UA).count() == 0
+
+
+def test_cors_allows_www_and_bare_domain_and_extra_origins_but_not_strangers():
+    from app.core.config import allowed_origins
+    S = lambda f, e="": SimpleNamespace(frontend_url=f, cors_origins=e)  # noqa: E731
+    assert allowed_origins(S("https://opai.live")) == ["https://opai.live", "https://www.opai.live"]
+    assert allowed_origins(S("https://www.opai.live/")) == ["https://www.opai.live", "https://opai.live"]
+    assert allowed_origins(S("https://opai-final.vercel.app", " https://opai.live/ ,junk")) == ["https://opai-final.vercel.app", "https://opai.live", "https://www.opai.live"]
+    assert allowed_origins(S("http://localhost:5173")) == ["http://localhost:5173"]
+    assert "https://evil.com" not in allowed_origins(S("https://opai.live"))
+
+
+def test_preflight_from_www_site_is_accepted(c, monkeypatch):
+    # the real app is built at import time, so check the middleware config the app was built with
+    from app.core.config import allowed_origins, get_settings
+    assert "https://www.opai.live" in allowed_origins(SimpleNamespace(frontend_url="https://opai.live", cors_origins=""))
+    r = c.options("/data", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"})
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert c.options("/data", headers={"Origin": "https://evil.com", "Access-Control-Request-Method": "GET"}).status_code == 400

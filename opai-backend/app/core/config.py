@@ -7,6 +7,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     frontend_url: str = "http://localhost:5173"
+    cors_origins: str = ""  # extra allowed sites, comma separated, e.g. https://opai.live,https://www.opai.live
 
     supabase_url: str = ""
     supabase_jwt_secret: str = ""
@@ -53,3 +54,18 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def allowed_origins(s) -> list[str]:
+    """FRONTEND_URL plus CORS_ORIGINS. For a real domain, the www and bare versions are both allowed, because users reach the site either way."""
+    out: list[str] = []
+    for o in [s.frontend_url, *s.cors_origins.split(",")]:
+        o = o.strip().rstrip("/")
+        if not o.startswith("http"):
+            continue
+        out.append(o)
+        host = o.split("://", 1)[1]
+        if "." in host and not host.endswith((".vercel.app", ".onrender.com")) and not host.startswith(("localhost", "127.")):
+            scheme = o.split("://", 1)[0]
+            out.append(f"{scheme}://{host[4:]}" if host.startswith("www.") else f"{scheme}://www.{host}")
+    return list(dict.fromkeys(out))
