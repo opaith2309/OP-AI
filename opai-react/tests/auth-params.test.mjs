@@ -15,3 +15,11 @@ test('OAuth return restores destination once', () => {
   forgetNext();
   assert.equal(getNext(), 'menu');
 });
+test('new account pages are valid login destinations', () => {
+  for (const path of ['profile', 'settings', 'account']) {
+    assert.equal(safeNext('/' + path), path);
+    rememberNext(path);
+    assert.equal(getNext(), path);
+  }
+  forgetNext();
+});

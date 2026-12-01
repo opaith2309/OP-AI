@@ -2,6 +2,7 @@ import './menu.css';
 import Wordmark from '../components/Wordmark.jsx';
 import './menuTheme.css';
 import MenuNav from './MenuNav.jsx';
+import AccountMenu from '../account/AccountMenu.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
 
@@ -35,7 +36,7 @@ export default function MenuPage() {
         <div className="vignette" />
       </div>
 
-      <ThemeToggle className="menu-theme" />
+      <div className="account-menu-controls"><ThemeToggle className="menu-theme" /><AccountMenu /></div>
 
       <header className="menu-head">
         <span className="menu-brand" role="img" aria-label="OPAI"><img src="/assets/opai-logo-96.png" alt="" width="26" height="26" /><Wordmark height={16} /></span>

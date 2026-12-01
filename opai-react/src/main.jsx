@@ -23,12 +23,16 @@ const Karna = lazy(() => import('./karna/KarnaPage.jsx'));
 const GmailCallback = lazy(() => import('./gmail/GmailCallback.jsx'));
 const Privacy = lazy(() => import('./legal/PrivacyPage.jsx'));
 const Terms = lazy(() => import('./legal/TermsPage.jsx'));
+const Account = lazy(() => import('./account/AccountPage.jsx'));
 const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
 
 const ROUTES = {
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
   '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
   '/signup': { Page: Login, title: 'Sign up \u00b7 OPAI' },
+  '/profile': { Page: Account, title: 'Profile · OPAI' },
+  '/settings': { Page: Account, title: 'Account settings · OPAI' },
+  '/account': { Page: Account, title: 'Account settings · OPAI' },
   '/menu': { Page: Menu, title: 'Menu \u00b7 OPAI' },
   '/hackathons': { Page: Hackathons, title: 'Hackathons \u00b7 OPAI' },
   '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
