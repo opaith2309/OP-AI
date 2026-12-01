@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ProfileDetails from './ProfileDetails.jsx';
 import { api } from '../lib/api.js';
 import { supabase } from '../lib/supabase.js';
 import { logout } from '../lib/session.js';
@@ -78,6 +79,7 @@ export default function AccountPage() {
         {profileError && <><p className="ac-error" role="alert">{profileError}</p><button className="ac-button" disabled={!!busy} onClick={() => setReload(n => n+1)}>Retry</button></>}
         {profile && !profileError && <form className="ac-form" onSubmit={save}><label>Display name<input value={name} onChange={e => setName(e.target.value)} required maxLength={120} autoComplete="name" disabled={!!busy}/></label><label>Email address<input value={email} readOnly type="email"/></label><small>Email is managed by your authentication provider.</small><button className="ac-button ac-primary" disabled={!!busy || !name.trim() || name.trim() === (profile.display_name || '')}>{busy === 'save' ? 'Saving…' : 'Save profile'}</button></form>}
       </Panel>
+      {user && <ProfileDetails key={user.id} userId={user.id}/> }
       <Panel title="Account identity" description="Your account ID identifies your private workspace."><code className="ac-id">{user?.id || 'Unavailable'}</code></Panel>
     </> : <>
       <Panel title="Appearance" description="Choose a theme for this browser."><div className="ac-choice" role="group" aria-label="Theme">{['light','dark'].map(t => <button key={t} className="ac-button" aria-pressed={theme === t} onClick={() => { setTheme(t); updateTheme(t); }}>{t === 'light' ? 'Light mode' : 'Dark mode'}</button>)}</div></Panel>

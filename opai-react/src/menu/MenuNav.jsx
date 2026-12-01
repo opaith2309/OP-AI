@@ -64,6 +64,12 @@ const ICONS = {
     </g>
   ),
   home: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+    </>
+  ),
   logout: (
     <>
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -97,6 +103,7 @@ const GROUPS = [
     items: [
       { id: 'feedback', label: 'Feedback', href: '/feedback', icon: 'chart', ready: true },
       { id: 'home', label: 'Home page', href: '/', icon: 'home', ready: true },
+      { id: 'profile', label: 'Profile', href: '/profile', icon: 'user', ready: true },
       { id: 'logout', label: 'Log out', href: '/login?out=1', icon: 'logout', danger: true },
     ],
   },

@@ -9,7 +9,7 @@ import { initTheme } from '../lib/theme.js';
 initTheme();
 
 /* Pages that exist so far open for real; the rest stay in demo mode (pill only). */
-const LIVE = new Set(['today', 'karna', 'feedback', 'hackathons', 'internship', 'academics', 'resume', 'projects', 'programs']);
+const LIVE = new Set(['today', 'karna', 'feedback', 'hackathons', 'internship', 'academics', 'resume', 'projects', 'programs', 'profile']);
 
 function greeting() {
   const h = new Date().getHours();

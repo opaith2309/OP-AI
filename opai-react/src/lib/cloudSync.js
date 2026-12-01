@@ -9,7 +9,7 @@ import { supabase } from './supabase.js';
    If the backend can't be reached at start, sync stays OFF for this visit so stale local data can never
    overwrite the account's data. Logout wipes the local copy (see session.js). */
 const SYNCED = /^opai-[a-z0-9-]+$/;
-const SKIP = new Set(['opai-theme', 'opai-karna-v1']);
+const SKIP = new Set(['opai-theme', 'opai-karna-v1', 'opai-profile-details-v1']);
 const isSynced = (k) => typeof k === 'string' && SYNCED.test(k) && !SKIP.has(k);
 
 let token = null;
