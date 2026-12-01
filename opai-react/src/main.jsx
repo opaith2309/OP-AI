@@ -22,6 +22,7 @@ const Today = lazy(() => import('./today/TodayPage.jsx'));
 const Karna = lazy(() => import('./karna/KarnaPage.jsx'));
 const GmailCallback = lazy(() => import('./gmail/GmailCallback.jsx'));
 const Privacy = lazy(() => import('./legal/PrivacyPage.jsx'));
+const Terms = lazy(() => import('./legal/TermsPage.jsx'));
 const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
 
 const ROUTES = {
@@ -38,6 +39,7 @@ const ROUTES = {
   '/today': { Page: Today, title: 'Today \u00b7 OPAI' },
   '/karna': { Page: Karna, title: 'KARNA \u00b7 OPAI' },
   '/gmail/callback': { Page: GmailCallback, title: 'Connecting Gmail \u00b7 OPAI' },
+  '/terms': { Page: Terms, title: 'Terms of Service \u00b7 OPAI' },
   '/privacy': { Page: Privacy, title: 'Privacy Policy \u00b7 OPAI' },
   '/feedback': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
   '/review': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
@@ -49,7 +51,7 @@ document.title = title;
 
 /* Only the landing page and the auth pages are public. Everything else needs a session; the backend re-checks the
    token on every request, so this guard is for experience, not security. */
-const PUBLIC = new Set(['/', '/login', '/signup', '/privacy']);
+const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms']);
 
 async function boot() {
   if (!PUBLIC.has(path)) {
