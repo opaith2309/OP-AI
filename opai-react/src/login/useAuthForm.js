@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { supabase, authCallback } from '../lib/supabase.js';
 import { adoptUser } from '../lib/session.js';
 import { authErrorText } from './authErrors.js';
-import { getInitialMode, getNext, isLogout } from './params.js';
+import { getInitialMode, getNext, rememberNext, forgetNext } from './params.js';
 
 const NEXT = getNext();
 const MIN_PW = 8;
@@ -10,16 +10,8 @@ const INIT_FAILED = 'Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_S
 /* A password-recovery email opens this page with #...type=recovery: show the "new password" form, not the app. */
 /* If Google/Supabase sent us back with an error (?error_description=... or #error_description=...), show it
    instead of silently drawing the empty form again. Read once, at load, before supabase-js cleans the URL. */
-const URL_ERROR = (() => {
-  try {
-    const q = new URLSearchParams(window.location.search);
-    const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    return (q.get('error_description') || h.get('error_description') || '').replace(/\+/g, ' ');
-  } catch (e) {
-    return '';
-  }
-})();
-const IS_RECOVERY = typeof window !== 'undefined' && /type=recovery/.test(window.location.hash);
+const URL_ERROR = authCallback.error;
+const IS_RECOVERY = authCallback.recovery;
 
 function goToApp() {
   window.location.replace(`/${NEXT}`);
@@ -33,9 +25,11 @@ export default function useAuthForm() {
   const [mode, setMode] = useState(() => (IS_RECOVERY ? 'reset' : getInitialMode()));
   const [fields, setFields] = useState({ name: '', email: '', pw: '', pw2: '' });
   const [msg, setMsg] = useState(() => ({ text: supabase ? (IS_RECOVERY ? 'Choose a new password.' : URL_ERROR) : INIT_FAILED, ok: IS_RECOVERY }));
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(supabase));
 
   const busyRef = useRef(false);
+  const initialized = useRef(false);
+  const finished = useRef(false);
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const lock = useCallback((on) => {
@@ -43,47 +37,61 @@ export default function useAuthForm() {
     setBusy(on);
   }, []);
   const say = useCallback((text, ok = false) => setMsg({ text: text || '', ok }), []);
-  const changeMode = useCallback((m) => { setMode(m); say(''); }, [say]);
+  const changeMode = useCallback((m) => { modeRef.current = m; setMode(m); say(''); }, [say]);
   const setField = (name) => (e) => {
     const { value } = e.target;
     setFields((f) => ({ ...f, [name]: value }));
   };
 
   const finish = useCallback((user) => {
+    if (finished.current || !user?.id) return;
+    finished.current = true;
+    lock(true);
+    forgetNext();
     adoptUser(user);
     say('Signed in. Opening your workspace\u2026', true);
     goToApp();
-  }, [say]);
+  }, [say, lock]);
 
-  /* Already signed in (or just back from Google)? Skip the form. Not after an explicit logout, not while resetting. */
+  /* Wait for the SDK's initial session before accepting another login. */
   useEffect(() => {
     if (!supabase) return undefined;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
+        initialized.current = true;
+        lock(false);
+        modeRef.current = 'reset';
         changeMode('reset');
         say('Choose a new password.', true);
         return;
       }
-      if (!session || busyRef.current || isLogout() || modeRef.current === 'reset') return;
+      if (event === 'INITIAL_SESSION') {
+        initialized.current = true;
+        if (!busyRef.current && !finished.current) setBusy(false);
+      }
+      if (!session || busyRef.current || modeRef.current === 'reset') return;
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') finish(session.user);
     });
     return () => data.subscription.unsubscribe();
-  }, [finish, say, changeMode]);
+  }, [finish, say, changeMode, lock]);
 
   const onGoogle = async () => {
-    if (busyRef.current || !supabase) return say(supabase ? '' : INIT_FAILED);
+    if (!initialized.current || busyRef.current || !supabase) return say(supabase ? '' : INIT_FAILED);
     lock(true);
     say('');
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/login`, queryParams: { prompt: 'select_account' } },
-    });
-    if (error) { lock(false); say(authErrorText(error)); } // on success the browser leaves for Google
+    rememberNext(NEXT);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/login`, queryParams: { prompt: 'select_account' } },
+      });
+      if (error) throw error; // on success the browser leaves for Google
+    } catch (error) { forgetNext(); lock(false); say(authErrorText(error)); }
   };
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
-    if (busyRef.current) return;
+    if (busyRef.current || (supabase && !initialized.current)) return;
     if (!supabase) return say(INIT_FAILED);
     const email = fields.email.trim();
     const pw = fields.pw;
@@ -95,7 +103,7 @@ export default function useAuthForm() {
       const { error } = await supabase.auth.updateUser({ password: pw });
       lock(false);
       if (error) return say(authErrorText(error));
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
       setFields((f) => ({ ...f, pw: '', pw2: '' }));
       window.history.replaceState(null, '', '/login');
       changeMode('in');
@@ -118,7 +126,7 @@ export default function useAuthForm() {
       if (error) return say(authErrorText(error));
       if (data.session) {
         /* Supabase "Confirm email" is OFF: refuse to run unverified accounts. Turn it ON in the dashboard. */
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         return say('This project allows unverified sign-ups. Enable "Confirm email" in Supabase > Authentication.');
       }
       changeMode('in');
@@ -140,6 +148,8 @@ export default function useAuthForm() {
   };
 
   const onForgot = async () => {
+    if (!supabase) return say(INIT_FAILED);
+    if (busyRef.current || !initialized.current) return;
     const email = fields.email.trim();
     if (!email) return say('Type your email above first, then press "Forgot password?".');
     if (!supabase) return say(INIT_FAILED);

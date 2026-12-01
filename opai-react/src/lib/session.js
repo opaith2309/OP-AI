@@ -9,7 +9,8 @@ export function clearUserCache() {
     Object.keys(localStorage)
       .filter((k) => (k.startsWith('opai-') || k.startsWith('opai_') || k === 'opa_session') && !KEEP.has(k))
       .forEach((k) => localStorage.removeItem(k));
-    sessionStorage.clear();
+    // Do not clear unrelated OAuth/session state for the whole origin.
+    Object.keys(sessionStorage).filter(k => k.startsWith('opai-') || k.startsWith('opai_')).forEach(k => sessionStorage.removeItem(k));
   } catch (e) {
     /* storage blocked */
   }
@@ -28,12 +29,39 @@ export function adoptUser(user) {
   }
 }
 
+let signingOut = false;
 export async function logout() {
+  if (signingOut) return;
+  signingOut = true;
   try {
-    if (supabase) await supabase.auth.signOut(); // scope "global" would log out every device; see README
-  } catch (e) {
-    /* we still leave the app */
+    if (supabase) {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    }
+    clearUserCache();
+    window.location.replace('/login');
+  } catch {
+    signingOut = false;
+    window.alert('Could not log out. Check your connection and try again.');
   }
-  clearUserCache();
-  window.location.replace('/login?out=1');
+}
+
+// One protected-page redirect owner; API and cloud sync only report failures.
+export function watchSession(userId, onInvalid) {
+  let leaving = false;
+  function leave(clear) {
+    if (leaving) return;
+    leaving = true;
+    if (clear && localStorage.getItem('opai_uid') === userId) clearUserCache();
+    onInvalid();
+  }
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session)) {
+      if (!signingOut) leave(true);
+    } else if (session?.user?.id && session.user.id !== userId) leave(false);
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'opai_uid' && event.newValue !== userId) leave(false);
+  });
+  return () => leaving;
 }

@@ -1,18 +1,27 @@
 const query = new URLSearchParams(window.location.search);
+const NEXT_KEY = 'opai-auth-next';
+const PAGES = new Set(['menu', 'karna', 'academics', 'iit-mail', 'projects', 'resume', 'programs', 'today', 'hackathons', 'feedback', 'review']);
 
-/* /signup and ?mode=signup open on the "Sign up" tab; everything else opens on "Log in". */
 export function getInitialMode() {
   return query.get('mode') === 'signup' || /signup/i.test(window.location.pathname) ? 'up' : 'in';
 }
 
-/* Where to go after signing in. Only plain "name.html" pages are accepted (no open redirects),
-   and never the auth pages themselves. */
-export function getNext() {
-  const n = (query.get('next') || '').replace(/\.html$/i, '');
-  return /^[a-z0-9-]+$/i.test(n) && !/^(login|signup|landing)$/i.test(n) ? n : 'menu';
+export function safeNext(value) {
+  const page = (value || '').replace(/^\//, '').replace(/\.html$/i, '');
+  return PAGES.has(page) ? page : 'menu';
 }
 
-/* ?out=1 is set after an explicit logout, so we don't auto-sign the visitor straight back in. */
-export function isLogout() {
-  return Boolean(query.get('out'));
+// Keep OAuth redirect URLs exact (no extra query parameters needed in Supabase).
+export function rememberNext(next) {
+  try { sessionStorage.setItem(NEXT_KEY, safeNext(next)); } catch { /* storage unavailable */ }
+}
+
+export function getNext() {
+  let pending = '';
+  try { pending = sessionStorage.getItem(NEXT_KEY) || ''; } catch { /* storage unavailable */ }
+  return safeNext(query.get('next') || pending);
+}
+
+export function forgetNext() {
+  try { sessionStorage.removeItem(NEXT_KEY); } catch { /* storage unavailable */ }
 }

@@ -48,6 +48,8 @@ services:
         value: production
       - key: FRONTEND_URL          # https://opai-web.onrender.com or your own domain, no trailing slash
         sync: false
+      - key: CORS_ORIGINS
+        value: https://opai.live,https://www.opai.live,https://opai-final.vercel.app
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_JWT_SECRET

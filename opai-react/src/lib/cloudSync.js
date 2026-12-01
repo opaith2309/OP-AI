@@ -47,20 +47,18 @@ function queue(key, raw) {
   timer = setTimeout(() => flush(), 800);
 }
 
-export async function startCloudSync() {
-  const { data } = await supabase.auth.getSession();
-  token = data?.session?.access_token || null;
-  owner = data?.session?.user?.id || null;
+export async function startCloudSync(session) {
+  token = session?.access_token || null;
+  owner = session?.user?.id || null;
   if (!token || !owner || localStorage.getItem('opai_uid') !== owner) return false;
   supabase.auth.onAuthStateChange((_e, session) => {
     if (session?.user?.id !== owner) {
       token = null; pending.clear(); clearTimeout(timer);
-      window.location.replace('/login');
     } else token = session.access_token;
   });
   window.addEventListener('storage', e => {
     if (e.key === 'opai_uid' && e.newValue !== owner) {
-      token = null; pending.clear(); clearTimeout(timer); window.location.replace('/login');
+      token = null; pending.clear(); clearTimeout(timer);
     }
   });
 

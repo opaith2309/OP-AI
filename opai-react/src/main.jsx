@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerServiceWorker } from './lib/serviceWorker.js';
 import { supabase } from './lib/supabase.js';
-import { adoptUser } from './lib/session.js';
+import { adoptUser, watchSession } from './lib/session.js';
 import { startCloudSync } from './lib/cloudSync.js';
 
 /* ONE html file (index.html) for the whole app. Every page is a .jsx component.
@@ -61,13 +61,18 @@ function Ready() {
 
 async function boot() {
   if (!PUBLIC.has(path)) {
-    const { data } = supabase ? await supabase.auth.getSession() : { data: null };
+    const { data, error } = supabase ? await supabase.auth.getSession() : { data: null };
+    if (error) throw error;
     if (!data?.session) {
       window.location.replace(`/login?next=${encodeURIComponent(path.slice(1) || 'menu')}`);
       return;
     }
     adoptUser(data.session.user); // different account than last time on this browser? wipe the old local copy first
-    await startCloudSync().catch(() => false); // load this account's saved data before any page renders
+    const leaving = watchSession(data.session.user.id, () => {
+      window.location.replace(`/login?next=${encodeURIComponent(path.slice(1) || 'menu')}`);
+    });
+    await startCloudSync(data.session).catch(() => false); // backend outage must not invalidate login
+    if (leaving()) return;
   }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
@@ -78,6 +83,15 @@ async function boot() {
     </StrictMode>
   );
 }
-boot();
+boot().catch(() => {
+  // A session-read failure is not proof that the user signed out.
+  createRoot(document.getElementById('root')).render(
+    <main style={{ padding: 24, textAlign: 'center' }}>
+      <p>Could not check your session. Please check your connection and try again.</p>
+      <button onClick={() => window.location.reload()}>Retry</button>
+    </main>
+  );
+  window.__opaiReady?.();
+});
 
 registerServiceWorker();
