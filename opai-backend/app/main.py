@@ -1,12 +1,16 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables)
+from .core import startup
 from .core.config import get_settings
-from .db import Base, engine
-from sqlalchemy import inspect
+from .core.hardening import Harden
+from .db import Base, SessionLocal, engine
+from sqlalchemy import inspect, text
 from .modules.academics.ai import router as academics_ai
 from .modules.academics.router import router as academics
 from .modules.account.router import router as account
@@ -20,6 +24,8 @@ from .modules.userdata.router import router as userdata
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    startup.report(get_settings())
     if engine.dialect.name == "sqlite":  # local dev only. Postgres schema comes from supabase/migrations/*.sql
         Base.metadata.create_all(engine)
         if "sources" not in {c["name"] for c in inspect(engine).get_columns("messages")}:
@@ -31,8 +37,9 @@ async def lifespan(_: FastAPI):
 s = get_settings()
 app = FastAPI(title="OPAI API", lifespan=lifespan,
               docs_url="/docs" if s.app_env != "production" else None, redoc_url=None, openapi_url=None if s.app_env == "production" else "/openapi.json")
+app.add_middleware(Harden)  # added BEFORE CORS so it sits inside it: crash responses still get CORS headers
 app.add_middleware(CORSMiddleware, allow_origins=[s.frontend_url], allow_credentials=True,
-                   allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
+                   allow_methods=["*"], allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"])
 for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, storage):
     app.include_router(r)
 
@@ -40,3 +47,16 @@ for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academ
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/ready")
+def ready(response: Response):
+    """Health says the process is up; ready says it can actually reach the database (for Render and uptime monitors)."""
+    try:
+        with SessionLocal() as db:
+            db.execute(text("select 1"))
+        return {"ok": True, "db": True}
+    except Exception:
+        logging.getLogger("opai").exception("readiness check failed")
+        response.status_code = 503
+        return {"ok": False, "db": False}

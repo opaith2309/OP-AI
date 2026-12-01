@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.core.auth import get_current_user
 from app.db import Base, engine
-from app.integrations.r2 import get_r2
+from app.integrations.r2 import get_r2, get_r2_optional
 from app.main import app
 
 
@@ -42,6 +42,7 @@ def fake_auth(x_test_user: str = Header(...)):
 def c():
     app.dependency_overrides[get_current_user] = fake_auth  # scoped to these tests only
     app.dependency_overrides[get_r2] = lambda: r2
+    app.dependency_overrides[get_r2_optional] = lambda: r2
     yield _client()
     app.dependency_overrides.clear()
 

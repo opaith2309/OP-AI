@@ -1,5 +1,6 @@
 import requests
 from fastapi import APIRouter, Depends, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -8,8 +9,8 @@ from ...core.auth import current_uid, get_current_user
 from ...core.config import get_settings
 from ...db import get_db, get_db_server
 from ..gmail.router import revoke_and_forget
-from ...integrations.r2 import get_r2
-from ...models import Conversation, Document, Message, Profile, Subject, UserData, KnowledgeSource
+from ...integrations.r2 import get_r2_optional
+from ...models import Conversation, Document, GmailConnection, KnowledgeSource, Message, Profile, SentMail, Subject, UserData
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -45,10 +46,12 @@ def update_me(body: ProfileIn, user: dict = Depends(get_current_user), db: Sessi
 
 @router.delete("", status_code=204)
 def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db), dbs: Session = Depends(get_db_server),
-                   r2=Depends(get_r2)):
+                   r2=Depends(get_r2_optional)):
     """Erases the user's files (R2), rows (Postgres) and, if configured, their Supabase login."""
     s = get_settings()
     for key in db.scalars(select(Document.object_key).where(Document.user_id == uid)).all():
+        if r2 is None:
+            break  # file storage is not set up, so there are no stored files to remove; the rows below still go
         try:
             r2.delete_object(Bucket=s.r2_bucket, Key=key)
         except Exception:
@@ -62,3 +65,27 @@ def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db
                         headers={"apikey": s.supabase_service_role_key,
                                  "Authorization": f"Bearer {s.supabase_service_role_key}"})
     return Response(status_code=204)
+
+
+@router.get("/export")
+def export_my_data(uid: str = Depends(current_uid), db: Session = Depends(get_db), dbs: Session = Depends(get_db_server)):
+    """Everything OPAI holds about the signed-in user, as one JSON file (the privacy policy promises this).
+    Never includes tokens, storage keys or anyone else's rows."""
+    p = db.get(Profile, uid)
+    convs = db.scalars(select(Conversation).where(Conversation.user_id == uid).order_by(Conversation.created_at)).all()
+    msgs = db.scalars(select(Message).where(Message.user_id == uid).order_by(Message.created_at)).all()
+    by_conv: dict[str, list] = {}
+    for m in msgs:
+        by_conv.setdefault(m.conversation_id, []).append({"role": m.role, "content": m.content, "at": m.created_at.isoformat() if m.created_at else None})
+    gm = dbs.get(GmailConnection, uid)
+    sent = dbs.scalars(select(SentMail).where(SentMail.user_id == uid).order_by(SentMail.sent_at)).all()
+    body = {
+        "profile": {"email": p.email, "display_name": p.display_name} if p else None,
+        "pages": {r.key: r.value for r in db.scalars(select(UserData).where(UserData.user_id == uid)).all()},
+        "conversations": [{"title": c.title, "created_at": c.created_at.isoformat() if c.created_at else None, "messages": by_conv.get(c.id, [])} for c in convs],
+        "subjects": [{"name": x.name, "credits": x.credits, "grade": x.grade, "attendance_pct": x.attendance_pct} for x in db.scalars(select(Subject).where(Subject.user_id == uid)).all()],
+        "files": [{"filename": d.filename, "module": d.module, "size_bytes": d.size_bytes, "type": d.content_type} for d in db.scalars(select(Document).where(Document.user_id == uid, Document.status == "ready")).all()],
+        "gmail": {"connected_as": gm.google_email} if gm else None,
+        "sent_mail": [{"to": x.to_addr, "subject": x.subject, "at": x.sent_at.isoformat() if x.sent_at else None} for x in sent],
+    }
+    return JSONResponse(body, headers={"Content-Disposition": 'attachment; filename="opai-my-data.json"'})

@@ -56,3 +56,11 @@ User clicks **Connect Gmail** → Google consent for `gmail.send` only (can send
 
 ## 6. Not built yet
 Attaching a CV to Gmail sends (could reuse R2 documents), rate limiting on the API (Supabase already rate-limits login), MFA, "log out all devices" button (`supabase.auth.signOut({scope:'global'})`), data export, pgvector memory for KARNA, Alembic-style migration tooling, monitoring/backups.
+
+
+## Production behaviour
+- `app/core/hardening.py`: an unhandled crash returns JSON with CORS headers and a `request_id` (also in the logs and the `X-Request-ID` header), so the browser shows a real error instead of a fake "CORS error". Also adds safe default headers, `Cache-Control: no-store`, and refuses JSON bodies over 3 MB.
+- `app/core/startup.py`: on start, logs `CONFIG:` warnings for the mistakes that broke deployment before (SUPABASE_URL with `/rest/v1/`, FRONTEND_URL with a trailing slash, half-set Gmail or R2 keys, bad Fernet key, no Groq key). Read Render's logs after each deploy.
+- `GET /health` = process is up. `GET /ready` = the database answers (503 if not).
+- `GET /me/export` downloads everything OPAI holds about the signed-in user (no tokens, no storage keys). `DELETE /me` works even when file storage is not set up.
+- `.github/workflows/ci.yml` runs the backend tests and the frontend build on every push.
