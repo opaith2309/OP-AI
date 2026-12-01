@@ -25,11 +25,7 @@ export async function api(path, { method = 'GET', body, timeout = 20000 } = {}) 
        login <-> menu loop, so we only report it. */
     throw new Error('The server could not verify your login (check backend SUPABASE_URL).');
   }
-  if (!res.ok) {
-    const detail = (await res.json().catch(() => ({}))).detail;
-    const message = Array.isArray(detail) ? detail.map(e => `${(e.loc || []).filter(x => x !== 'body').join('.')}: ${e.msg || 'Invalid value'}`).slice(0, 3).join('; ') : detail;
-    throw new Error(typeof message === 'string' && message ? message : `Request failed (${res.status})`);
-  }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Request failed (${res.status})`);
   return res.status === 204 ? null : res.json();
 }
 

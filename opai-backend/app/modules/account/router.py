@@ -12,7 +12,7 @@ from ...core.config import get_settings
 from ...db import get_db, get_db_server
 from ..gmail.router import revoke_and_forget
 from ...integrations.r2 import get_r2_optional
-from ...models import Conversation, Document, GmailConnection, KnowledgeSource, Message, Profile, SentMail, Subject, UserData, ResumeWorkspace
+from ...models import Conversation, Document, GmailConnection, KnowledgeSource, Message, Profile, SentMail, Subject, UserData
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -74,7 +74,7 @@ def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db
             r2.delete_object(Bucket=s.r2_bucket, Key=key)
         except Exception:
             pass  # best effort; orphaned objects live under users/<uid>/ and can be purged by prefix
-    for model in (Message, Conversation, Subject, Document, UserData, Profile, KnowledgeSource, ResumeWorkspace):
+    for model in (Message, Conversation, Subject, Document, UserData, Profile, KnowledgeSource):
         db.execute(delete(model).where(model.user_id == uid))
     db.commit()
     revoke_and_forget(dbs, uid)  # Gmail token + send log
@@ -97,9 +97,7 @@ def export_my_data(uid: str = Depends(current_uid), db: Session = Depends(get_db
         by_conv.setdefault(m.conversation_id, []).append({"role": m.role, "content": m.content, "at": m.created_at.isoformat() if m.created_at else None})
     gm = dbs.get(GmailConnection, uid)
     sent = dbs.scalars(select(SentMail).where(SentMail.user_id == uid).order_by(SentMail.sent_at)).all()
-    resume = db.get(ResumeWorkspace, uid)
     body = {
-        "resume_lab": {"data": resume.data, "versions": resume.versions} if resume else None,
         "profile": {"email": p.email, "display_name": p.display_name} if p else None,
         "pages": {r.key: r.value for r in db.scalars(select(UserData).where(UserData.user_id == uid)).all()},
         "conversations": [{"title": c.title, "created_at": c.created_at.isoformat() if c.created_at else None, "messages": by_conv.get(c.id, [])} for c in convs],

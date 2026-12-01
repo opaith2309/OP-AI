@@ -22,7 +22,7 @@ def config_warnings(s) -> list[str]:
     if s.app_env == "production" and s.db_url.startswith("sqlite"):
         w.append("DATABASE_URL is not set, so the app is using a throwaway SQLite file. Use the Supabase pooler string.")
     if not s.groq_api_key:
-        w.append("GROQ_API_KEY is not set: KARNA, Resume Lab AI, Academics AI and IIT Mail lines are switched off.")
+        w.append("GROQ_API_KEY is not set: KARNA, Academics AI and IIT Mail lines are switched off.")
     gm = {"GOOGLE_CLIENT_ID": s.google_client_id, "GOOGLE_CLIENT_SECRET": s.google_client_secret, "TOKEN_ENCRYPTION_KEY": s.token_encryption_key}
     if any(gm.values()) and not all(gm.values()):
         w.append("Gmail sending is half configured; missing: " + ", ".join(k for k, v in gm.items() if not v) + ".")

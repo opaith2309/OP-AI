@@ -53,7 +53,7 @@ export default function PrivacyPage() {
           <p>OPAI&rsquo;s use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
           <h2>AI features</h2>
-          <p>When you chat with KARNA, generate study material, or explicitly request Resume Lab AI review, rewriting or personalization, the text needed for that request is sent to our AI provider, <b>Groq</b>, to produce the answer. This can include your message, recent messages from the same chat, excerpts from documents you added to KARNA, syllabus text you uploaded in Academics, and the resume text and job description you select for Resume Lab AI. Resume Lab uploads are processed to extract text; the original import file is not retained by Resume Lab. Your saved resume drafts, extracted text and versions are stored in your account until deleted. The AI key is kept on our server and never in your browser. Because AI can be wrong, check important facts yourself.</p>
+          <p>When you chat with KARNA or generate study material, the text needed for that request is sent to our AI provider, <b>Groq</b>, to produce the answer. This can include your message, recent messages from the same chat, excerpts from documents you added to KARNA, and syllabus text you uploaded in Academics. The AI key is kept on our server and never in your browser. Because AI can be wrong, check important facts yourself.</p>
 
           <h2>Who else handles your data</h2>
           <p>We use these services to run OPAI. They process data only to provide their service to us.</p>

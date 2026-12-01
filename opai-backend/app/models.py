@@ -124,13 +124,3 @@ class Project(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
-
-
-class ResumeWorkspace(Base):
-    """One private Resume Lab workspace with optimistic revision and bounded saved snapshots."""
-    __tablename__ = 'resume_workspaces'
-    user_id: Mapped[str] = mapped_column(UUID, primary_key=True)
-    revision: Mapped[int] = mapped_column(Integer, default=1)
-    data: Mapped[Any] = mapped_column(JSONType)
-    versions: Mapped[Any] = mapped_column(JSONType, default=list)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
