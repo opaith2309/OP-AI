@@ -19,6 +19,7 @@ from .modules.iitmail.router import router as iitmail
 from .modules.karna.router import router as karna
 from .modules.projects.router import router as projects
 from .modules.karna.rag import router as knowledge
+from .modules.resume.router import router as resume
 from .modules.storage.router import router as storage
 from .modules.userdata.router import router as userdata
 
@@ -41,7 +42,7 @@ app = FastAPI(title="OPAI API", lifespan=lifespan,
 app.add_middleware(Harden)  # added BEFORE CORS so it sits inside it: crash responses still get CORS headers
 app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(s), allow_credentials=True,
                    allow_methods=["*"], allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"])
-for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage):
+for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage, resume):
     app.include_router(r)
 
 

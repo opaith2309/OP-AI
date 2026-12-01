@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import './resume.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
+import { resumeApi, extractResume, exportResume } from './backend.js';
 import { DISCLAIMER, MODELS, ROLES } from './models.js';
 import { EMPTY, analyse, bulletIssues, fixWeak, hasTerm, jdTerms, lines, suggestVerbs, swapVerb, toText, weakStart } from './analyse.js';
 
@@ -126,8 +127,28 @@ function ScoreRing({ score }) {
 
 /* ================================================================ */
 export default function ResumePage() {
-  const saved = useMemo(load, []);
-  const [tab, setTab] = useState(saved.tab || 'models');
+  const [initial, setInitial] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setError('');
+    resumeApi('/workspace').then((out) => {
+      if (!live) return;
+      // Only recover a browser cache after authenticated server lookup confirms no server workspace.
+      const cached = !out.data && localStorage.getItem('opai_uid') ? load() : {};
+      const local = cached.r && ['edu', 'skills', 'exp', 'projects'].every(k => Array.isArray(cached.r[k])) ? cached : {};
+      setInitial({ ...out, data: out.data || local, recover: out.legacy || Boolean(local.r) });
+    }).catch(e => { if (live) setError(e.message || 'Could not load your workspace.'); });
+    return () => { live = false; };
+  }, [attempt]);
+  if (!initial) return <div className="rl-page"><div className="rl-wrap"><Card title="Resume Lab"><p role="status">{error || 'Loading your private workspace…'}</p>{error && <button className="rl-solid" onClick={() => setAttempt(a => a + 1)}>Retry</button>} <a href="/menu">Back to menu</a></Card></div></div>;
+  return <ResumeEditor initial={initial} />;
+}
+
+function ResumeEditor({ initial }) {
+  const saved = initial.data || {};
+  const [tab, setTab] = useState(TABS.some(t => t[0] === saved.tab) ? saved.tab : 'models');
   const [r, setR] = useState(saved.r || clone(EMPTY));
   const [tpl, setTpl] = useState(saved.tpl || { font: 'sans', accent: '#1F2937' });
   const [sample, setSample] = useState(saved.sample || '');
@@ -136,18 +157,99 @@ export default function ResumePage() {
   const [preview, setPreview] = useState(null);
   const [confirm, setConfirm] = useState('');
   const [over, setOver] = useState(false);
-  const [src, setSrc] = useState('built');
+  const [src, setSrc] = useState(saved.src || 'built');
   const [pasted, setPasted] = useState(saved.pasted || '');
   const [aco, setAco] = useState(saved.aco ?? '');
-  const [ajd, setAjd] = useState('');
+  const [ajd, setAjd] = useState(saved.ajd || '');
   const [busy, setBusy] = useState(false);
-  const [imode, setImode] = useState('built');
-  const [ipaste, setIpaste] = useState('');
+  const [imode, setImode] = useState(saved.imode || 'built');
+  const [ipaste, setIpaste] = useState(saved.ipaste || '');
   const [pick, setPick] = useState([]);
   const paperRef = useRef(null);
   const fileRef = useRef(null);
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ tab, r, tpl, sample, target, pasted, aco })); } catch { /* storage blocked */ } }, [tab, r, tpl, sample, target, pasted, aco]);
+  const snapshot = useMemo(() => ({ tab, r, tpl, sample, target, pasted, aco, ajd, src, imode, ipaste }), [tab, r, tpl, sample, target, pasted, aco, ajd, src, imode, ipaste]);
+  const serialized = JSON.stringify(snapshot);
+  const latest = useRef(snapshot); latest.current = snapshot;
+  const [revision, setRevision] = useState(initial.revision);
+  const revRef = useRef(initial.revision);
+  const [versions, setVersions] = useState(initial.versions || []);
+  const [lastSaved, setLastSaved] = useState(initial.recover ? '' : serialized);
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const saving = useRef(false);
+  const [versionName, setVersionName] = useState('');
+  const [versionBusy, setVersionBusy] = useState(false);
+  const [serverResult, setServerResult] = useState(null);
+  const [aiResult, setAiResult] = useState(null);
+  const [toolBusy, setToolBusy] = useState('');
+  const [toolError, setToolError] = useState('');
+  const toolLock = useRef(false);
+
+  const adoptSaved = (out, data) => {
+    revRef.current = out.revision; setRevision(out.revision);
+    setVersions(out.versions || []); setLastSaved(JSON.stringify(data));
+    setSaveError(false); setSaveStatus('Saved to your account');
+    try { localStorage.removeItem(KEY); } catch { /* cache cleanup only */ }
+  };
+  const saveWorkspace = async (checkpoint = '') => {
+    if (saving.current) return;
+    saving.current = true; setSaveBusy(true); setSaveStatus('Saving…'); setSaveError(false);
+    const data = latest.current;
+    try {
+      const out = await resumeApi('/workspace', 'PUT', { revision: revRef.current, data, checkpoint });
+      adoptSaved(out, data);
+      if (checkpoint) setVersionName('');
+    } catch (e) { setSaveError(true); setSaveStatus(e.message || 'Save failed.'); }
+    finally { saving.current = false; setSaveBusy(false); }
+  };
+  useEffect(() => {
+    if (serialized === lastSaved || saveBusy || versionBusy || saveError) return undefined;
+    const t = setTimeout(() => saveWorkspace(), 1100);
+    return () => clearTimeout(t);
+  }, [serialized, lastSaved, saveBusy, versionBusy, saveError]);
+  useEffect(() => {
+    if (serialized === lastSaved && !saveBusy || versionBusy) return undefined;
+    const warn = e => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [serialized, lastSaved, saveBusy, versionBusy]);
+  const applyWorkspace = (d) => {
+    setTab(d.tab); setR(d.r); setTpl(d.tpl); setSample(d.sample); setTarget(d.target);
+    setPasted(d.pasted); setAco(d.aco); setAjd(d.ajd); setSrc(d.src); setImode(d.imode); setIpaste(d.ipaste);
+    setAiResult(null); setServerResult(null); setPick([]);
+  };
+  const versionAction = async (id, action) => {
+    if (saving.current || toolLock.current) return;
+    if (!window.confirm(action === 'restore' ? 'Restore this saved version? The current draft will be replaced.' : 'Delete this saved version?')) return;
+    saving.current = true; setVersionBusy(true); setSaveError(false);
+    try {
+      const out = await resumeApi(`/workspace/versions/${id}/${action}`, 'POST', { revision: revRef.current });
+      if (action === 'restore') { applyWorkspace(out.data); adoptSaved(out, out.data); }
+      else { revRef.current = out.revision; setRevision(out.revision); setVersions(out.versions); setSaveStatus('Version deleted'); }
+    } catch (e) { setSaveError(true); setSaveStatus(e.message); }
+    finally { saving.current = false; setVersionBusy(false); }
+  };
+  const deleteWorkspace = async () => {
+    if (saving.current || toolLock.current || !window.confirm('Permanently delete this resume workspace and every saved version?')) return;
+    saving.current = true; setVersionBusy(true);
+    try { await resumeApi('/workspace', 'DELETE'); try { localStorage.removeItem(KEY); } catch {} window.location.reload(); }
+    catch (e) { setSaveError(true); setSaveStatus(e.message); saving.current = false; setVersionBusy(false); }
+  };
+  const runTool = async (kind, fn) => {
+    if (toolLock.current) return;
+    toolLock.current = true; setToolBusy(kind); setToolError('');
+    try { await fn(); }
+    catch (e) { setToolError(e.message || 'Resume request failed.'); }
+    finally { toolLock.current = false; setToolBusy(''); }
+  };
+  const runAI = (task, input, job = '', role = '', company = '', key = '') => runTool(task, async () => {
+    setAiResult(null);
+    const out = await resumeApi('/ai', 'POST', { task, text: input, job, role, company }, 90000);
+    setAiResult({ ...out, task, input, job, role, company, key });
+  });
+  const saveLabel = saveBusy ? 'Saving…' : serialized !== lastSaved ? 'Unsaved changes' : revision ? 'Saved to your account' : 'No saved draft yet';
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(''), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { document.title = `${TABS.find((t) => t[0] === tab)[1]} · Resume Lab · OPAI`; }, [tab]);
   useEffect(() => {
@@ -190,14 +292,7 @@ export default function ResumePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setToast(`${m.name} model loaded. Replace the sample details with yours.`);
   };
-  const download = () => {
-    const b = new Blob([text], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b);
-    a.download = `${(r.name || 'resume').replace(/\s+/g, '-').toLowerCase()}-resume.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  const download = (format = 'txt') => runTool('export', async () => { await exportResume(r, format); setToast('Resume downloaded'); });
   const reset = () => {
     if (confirm !== 'reset') { setConfirm('reset'); return; }
     setR(clone(EMPTY)); setSample(''); setConfirm('');
@@ -295,14 +390,15 @@ export default function ResumePage() {
           <div className="rl-sheetwrap"><ResumePaper r={r} tpl={tpl} innerRef={paperRef} /></div>
           <div className="rl-actions">
             <button type="button" className="rl-solid" onClick={() => window.print()} disabled={!filled}><I k="print" />Print / save PDF</button>
-            <button type="button" className="rl-ghost" onClick={download} disabled={!filled}><I k="download" />.txt</button>
+            <button type="button" className="rl-ghost" onClick={() => download('txt')} disabled={!filled || !!toolBusy}><I k="download" />.txt</button>
+            <button type="button" className="rl-ghost" onClick={() => download('docx')} disabled={!filled || !!toolBusy}><I k="download" />.docx</button>
             <button type="button" className="rl-ghost" onClick={() => copy(text, 'Resume text copied')} disabled={!filled}><I k="copy" />Copy</button>
           </div>
           <div className="rl-actions">
             <button type="button" className={`rl-ghost${confirm === 'reset' ? ' danger' : ''}`} onClick={reset} disabled={!filled}>{confirm === 'reset' ? 'Tap again to clear everything' : 'Clear resume'}</button>
             {confirm === 'reset' && <button type="button" className="rl-ghost" onClick={() => setConfirm('')}>Cancel</button>}
           </div>
-          <p className="rl-note">In the print window choose Save as PDF and turn off Headers and footers. Saved only in this browser.</p>
+          <p className="rl-note">In the print window choose Save as PDF and turn off Headers and footers. Your resume is saved privately to your OPAI account. PDF uses your browser print layout.</p>
         </div>
       </aside>
     </div>
@@ -337,18 +433,12 @@ export default function ResumePage() {
 
   /* ---------------- ANALYSE ---------------- */
   const onFile = async (f) => {
-    if (!f) return;
+    if (!f || toolLock.current) return;
     setBusy(true);
-    try {
-      let t = '';
-      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
-        const { pdfText } = await import('../academics/pdfText.js');
-        t = await pdfText(f);
-      } else if (/\.(txt|md)$/i.test(f.name) || f.type.startsWith('text/')) t = await f.text();
-      else { setToast('Upload a PDF or .txt file, or paste the text'); setBusy(false); return; }
-      if (t.trim().length < 80) setToast('Could not read text. A scanned PDF? Paste the text instead.');
-      else { setPasted(t.trim()); setSrc('paste'); setToast('Resume text loaded'); }
-    } catch { setToast('Could not read that file. Paste the text instead.'); }
+    await runTool('extract', async () => {
+      const out = await extractResume(f);
+      setPasted(out.text); setSrc('paste'); setToast(out.truncated ? 'Text loaded (truncated to 40,000 characters)' : 'Resume text loaded');
+    });
     setBusy(false);
   };
 
@@ -371,11 +461,11 @@ export default function ResumePage() {
             <>
               <textarea className="rl-big" rows={11} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Paste your resume text here. Bullets starting with - or • work best." aria-label="Resume text" />
               <div className="rl-actions">
-                <input ref={fileRef} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
-                <button type="button" className="rl-ghost" onClick={() => fileRef.current?.click()} disabled={busy}><I k="upload" />{busy ? 'Reading...' : 'Upload PDF or .txt'}</button>
+                <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+                <button type="button" className="rl-ghost" onClick={() => fileRef.current?.click()} disabled={busy || !!toolBusy}><I k="upload" />{busy ? 'Reading...' : 'Upload PDF, DOCX or TXT'}</button>
                 {pasted && <button type="button" className="rl-ghost" onClick={() => setPasted('')}>Clear</button>}
               </div>
-              <p className="rl-note">Your text stays in this browser. Nothing is uploaded to a server.</p>
+              <p className="rl-note">Files are sent to the OPAI backend for text extraction (up to 2 MB). Original files are not retained. Extracted text is saved to your private workspace.</p>
             </>
           )}
         </Card>
@@ -395,7 +485,16 @@ export default function ResumePage() {
           <div className="rl-empty"><b>Nothing to analyse yet.</b><span>Add your resume text and the score appears here.</span></div>
         ) : (
           <>
-            <Card title="Score">
+            <Card title="Server analysis & KARNA review">
+              <div className="rl-actions">
+                <button className="rl-solid" disabled={!!toolBusy || aText.trim().length < 30} onClick={() => runTool('analyse', async () => { setServerResult(null); const result = await resumeApi('/analyse', 'POST', { text: aText, keywords: akw }); setServerResult({ ...result, input: aText, keywords: JSON.stringify(akw) }); })}>Run server analysis</button>
+                <button className="rl-ghost" disabled={!!toolBusy || aText.trim().length < 30} onClick={() => runAI('review', aText, ajd, '', acompany?.name || '')}>Review with KARNA</button>
+              </div>
+              <p className="rl-note">AI review sends the selected resume and target to the configured AI provider. Check suggestions before using them.</p>
+              {serverResult && serverResult.input === aText && serverResult.keywords === JSON.stringify(akw) && <><div className="rl-score"><ScoreRing score={serverResult.score}/><p className="rl-note">{serverResult.method}</p></div><ul className="rl-parts">{serverResult.parts.map(p => <li key={p.label}><div><span>{p.label}</span><b>{p.pts}/{p.max}</b></div></li>)}</ul><ul className="rl-tips">{serverResult.tips.map(t => <li key={t}>{t}</li>)}</ul><p className="rl-note">Missing target terms: {serverResult.missing.join(', ') || 'None'}</p></>}
+              {aiResult?.task === 'review' && aiResult.input === aText && aiResult.job === ajd && aiResult.company === (acompany?.name || '') && <p className="rl-ai-text">{aiResult.feedback}</p>}
+            </Card>
+            <Card title="Live local checklist">
               <div className="rl-score">
                 <ScoreRing score={res.score} />
                 <div>
@@ -503,6 +602,8 @@ export default function ResumePage() {
                       {suggestVerbs(it.text).map((v) => <button type="button" key={v} onClick={() => setItem(it, swapVerb(it.text, v))}>{v}</button>)}
                     </div>
                   )}
+                  <div className="rl-actions"><button className="rl-ghost" disabled={!!toolBusy || it.text.trim().length < 3} onClick={() => runAI('rewrite', it.text, '', '', '', `${imode}:${it.key}`)}>Rewrite with KARNA</button></div>
+                  {aiResult?.task === 'rewrite' && aiResult.key === `${imode}:${it.key}` && aiResult.input === it.text && <div className="rl-ai-result"><p className="rl-ai-text">{aiResult.suggestion}</p><p className="rl-note">{aiResult.feedback} Verify all facts before applying.</p><button className="rl-solid" onClick={() => { setItem(it, aiResult.suggestion); setAiResult(null); }}>Use this rewrite</button></div>}
                   {iss.some((x) => x.k === 'num') && <p className="rl-tip">Try: Accomplished <b>[what]</b>, measured by <b>[number]</b>, by doing <b>[how]</b>. Only use numbers that are true.</p>}
                 </li>
               );
@@ -575,6 +676,11 @@ export default function ResumePage() {
           <div className="rl-empty"><b>Build your resume first.</b><span>Personalizing works on the resume in Build.</span><button type="button" className="rl-ghost" onClick={() => setTab('build')}>Go to Build</button></div>
         ) : (
           <>
+            <Card title="KARNA target intelligence">
+              <button className="rl-solid" disabled={!!toolBusy || text.trim().length < 3} onClick={() => runAI('tailor', text, target.jd, role.label, company?.name || '')}>Generate tailored summary & cover letter</button>
+              <p className="rl-note">Sends the current resume and target to KARNA's AI provider. No changes are applied automatically.</p>
+              {aiResult?.task === 'tailor' && aiResult.input === text && aiResult.job === target.jd && aiResult.role === role.label && aiResult.company === (company?.name || '') && <div className="rl-ai-result"><p className="rl-ai-text">{aiResult.feedback}</p>{aiResult.suggestion && <><h4>Suggested summary</h4><p className="rl-ai-text">{aiResult.suggestion}</p><button className="rl-ghost" onClick={() => { upd(d => { d.summary = aiResult.suggestion; }); }}>Apply reviewed summary</button></>}{aiResult.cover_letter && <><h4>Cover letter</h4><p className="rl-ai-text">{aiResult.cover_letter}</p><button className="rl-ghost" onClick={() => copy(aiResult.cover_letter)}>Copy cover letter</button></>}</div>}
+            </Card>
             <Card title="Keywords for this target">
               <p className="rl-note">{pHas.length} of {pKws.length} already in your resume. Tick only what you truly know.</p>
               <div className="rl-kw big">{pHas.map((k) => <span key={k} className="hit"><I k="check" />{pretty(k)}</span>)}</div>
@@ -652,6 +758,16 @@ export default function ResumePage() {
             <div className="rl-art" aria-hidden="true"><img src="/assets/landing/resume.webp" alt="" loading="eager" /></div>
           </div>
 
+          <section className="rl-card rl-cloud">
+            <div className="rl-card-h"><h3>Private resume workspace</h3><span role="status" className="rl-note">{saveError ? 'Save failed' : saveLabel}{revision ? ` · rev ${revision}` : ''}</span></div>
+            <div className="rl-actions"><button className="rl-solid" disabled={saveBusy || versionBusy} onClick={() => saveWorkspace()}>Save now</button><button className="rl-ghost" disabled={saveBusy || versionBusy || !!toolBusy} onClick={deleteWorkspace}>Delete workspace</button></div>
+            {saveError && <p className="rl-note warn" role="alert">{saveStatus} Your edits remain on screen. If another device changed the resume, copy your edits before reloading.</p>}
+            <details><summary>Saved versions ({versions.length}/10)</summary><div className="rl-actions"><input className="rl-version-name" maxLength={80} placeholder="Version name, e.g. SDE internship" value={versionName} onChange={e => setVersionName(e.target.value)} /><button className="rl-ghost" disabled={!versionName.trim() || saveBusy || versionBusy || versions.length >= 10} onClick={() => saveWorkspace(versionName)}>Save version</button></div>
+              {versions.map(v => <div className="rl-version-row" key={v.id}><span>{v.name} <small>{new Date(v.created_at).toLocaleDateString()}</small></span><button className="rl-ghost" disabled={saveBusy || versionBusy || !!toolBusy} onClick={() => versionAction(v.id, 'restore')}>Restore</button><button className="rl-ghost" disabled={saveBusy || versionBusy || !!toolBusy} onClick={() => versionAction(v.id, 'delete')}>Delete</button></div>)}
+            </details>
+            {toolBusy && <p role="status" className="rl-note">Processing {toolBusy}…</p>}{toolError && <p className="rl-note warn" role="alert">{toolError}</p>}
+          </section>
+          <fieldset className="rl-editor-fieldset" disabled={versionBusy}>
           <nav className="rl-tabs" role="tablist" aria-label="Resume Lab">
             {TABS.map(([k, l, ic]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setConfirm(''); }}><I k={ic} /><span>{l}</span></button>
@@ -659,6 +775,7 @@ export default function ResumePage() {
           </nav>
 
           <main className="rl-main">{body}</main>
+          </fieldset>
         </div>
 
         {preview && (

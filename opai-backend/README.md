@@ -12,3 +12,7 @@ Schema: `supabase/migrations/0001_init.sql`.
 ## Deploy on Render
 See `render.yaml`. Build: `pip install -r requirements.txt`. Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 Python is pinned to 3.12 (`.python-version`); without it Render uses the newest Python and old wheels may be missing.
+
+## Resume Lab
+
+See `docs/RESUME_LAB.md`. Apply `supabase/migrations/0005_resume_workspaces.sql` before deploying the new Resume Lab backend against Supabase.

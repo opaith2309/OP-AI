@@ -278,3 +278,16 @@ button,input,select,textarea{font:inherit;color:inherit}
   .rl-printroot{display:block!important}
   .rl-printroot .rl-paper{width:210mm;aspect-ratio:auto;min-height:297mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Private server workspace controls */
+.rl-cloud { margin: 0 0 18px; }
+.rl-cloud .rl-card-h { flex-wrap: wrap; gap: 8px; }
+.rl-cloud details { margin-top: 14px; }
+.rl-cloud summary { cursor: pointer; font-weight: 600; }
+.rl-version-name { min-width: 160px; flex: 1; padding: 9px 12px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; }
+.rl-version-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
+.rl-version-row > span { flex: 1; min-width: 140px; overflow-wrap: anywhere; }
+.rl-version-row small { display: block; opacity: .7; }
+.rl-editor-fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.rl-ai-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.rl-ai-result { margin-top: 14px; padding-top: 10px; border-top: 1px solid currentColor; }
