@@ -31,6 +31,7 @@ header.nav .bar{max-width:var(--max);margin:0 auto;display:flex;align-items:cent
   border:1px solid rgba(231,225,212,.65)}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:600 18px var(--sans);letter-spacing:-.01em}
 .brand img{width:30px;height:30px;border-radius:8px}
+.brand .wordmark{display:block;flex:none}
 nav.links{display:flex;gap:1.75rem}
 nav.links a{text-decoration:none;font:500 14px var(--sans);color:var(--ink2);transition:color .2s}
 nav.links a:hover{color:var(--ink)}

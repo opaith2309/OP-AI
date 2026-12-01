@@ -1,4 +1,5 @@
 import './menu.css';
+import Wordmark from '../components/Wordmark.jsx';
 import './menuTheme.css';
 import MenuNav from './MenuNav.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -37,7 +38,7 @@ export default function MenuPage() {
       <ThemeToggle className="menu-theme" />
 
       <header className="menu-head">
-        <span className="menu-brand"><img src="/assets/opai-logo-96.png" alt="" width="26" height="26" />OPAI</span>
+        <span className="menu-brand" role="img" aria-label="OPAI"><img src="/assets/opai-logo-96.png" alt="" width="26" height="26" /><Wordmark height={16} /></span>
         <h1>{greeting()}. <em>Where to?</em></h1>
         <p>Pick a space, or ask KARNA and approve anything important.</p>
       </header>
