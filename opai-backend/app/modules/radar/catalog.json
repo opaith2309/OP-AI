@@ -1,0 +1,929 @@
+{
+  "snapshot_label": "Existing OPAI catalog (source notes dated 30 Nov 2026; not live-verified)",
+  "entries": [
+    {
+      "id": "program:gsoc",
+      "kind": "oss",
+      "title": "Google Summer of Code",
+      "organizer": "Google",
+      "summary": "Work on a real open-source project for about 12 weeks with a mentor, and get a stipend if you finish.",
+      "eligibility": "Anyone 18 or older who is new to open source. No year or degree rule.",
+      "url": "https://summerofcode.withgoogle.com/",
+      "source": "summerofcode.withgoogle.com",
+      "windows": [
+        {
+          "s": "2027-03-16",
+          "e": "2027-03-31",
+          "sure": false,
+          "l": "Contributor applications (2026 ran 16 to 31 Mar)"
+        }
+      ],
+      "note": "Google has not published 2027 dates. In 2026 the list of accepted organisations came out on 19 Feb, so start talking to them then.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:sih",
+      "kind": "contest",
+      "title": "Smart India Hackathon",
+      "organizer": "Ministry of Education Innovation Cell and AICTE",
+      "summary": "The country’s largest student hackathon. Teams solve problem statements from ministries and industry, and finalists code for 36 hours.",
+      "eligibility": "College teams of 6 chosen through an internal round at your college, which sends the nomination.",
+      "url": "https://sih.gov.in/",
+      "source": "sih.gov.in",
+      "windows": [
+        {
+          "s": "2027-08-20",
+          "e": "2027-10-09",
+          "sure": false,
+          "l": "SIH 2027 idea round (expected from 2026: launch 21 Aug, closed 9 Oct)"
+        }
+      ],
+      "note": "SIH 2026 idea submission is closed. Finalists have not been published yet, and the finale is proposed for December 2026.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:imagine",
+      "kind": "startup",
+      "title": "Microsoft Imagine Cup 2027",
+      "organizer": "Microsoft for Startups",
+      "summary": "Microsoft’s global startup competition. This year it is built around early-stage startups, with a Student Startup category.",
+      "eligibility": "Founders 18 or older with a registered startup founded on or after 2 Nov 2024. A first-year without a company usually cannot enter yet.",
+      "url": "https://imaginecup.microsoft.com/",
+      "source": "imaginecup.microsoft.com",
+      "windows": [
+        {
+          "s": "2026-11-03",
+          "e": "2027-02-28",
+          "sure": true,
+          "ns": true,
+          "l": "Applications (deadline 28 Feb 2027)"
+        }
+      ],
+      "note": "Some listings still show 8 Jan 2027. Microsoft’s own FAQ says 28 Feb 2027.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:grid",
+      "kind": "contest",
+      "title": "Flipkart GRiD",
+      "organizer": "Flipkart",
+      "summary": "Flipkart’s engineering challenge with online rounds, a case study and a national final at their Bengaluru office.",
+      "eligibility": "Engineering students across India. GRiD 8.0 listed batches 2027 to 2030, so first years were allowed.",
+      "url": "https://flipkartearlycareers.hirepro.in/grid8.0.html",
+      "source": "flipkartearlycareers.hirepro.in",
+      "windows": [
+        {
+          "s": "2027-06-15",
+          "e": "2027-07-07",
+          "sure": false,
+          "l": "GRiD 9.0 registration (GRiD 8.0 opened 19 Jun, deadline 7 Jul 2026)"
+        }
+      ],
+      "note": "GRiD 8.0 is closed and the 2027 edition is not announced. One site lists the close as 12 Jul, so confirm on the portal.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:mlss",
+      "kind": "learning",
+      "title": "Amazon ML Summer School",
+      "organizer": "Amazon India",
+      "summary": "A free online course on machine learning taught by Amazon scientists, with a selection test before you get in.",
+      "eligibility": "Engineering students in India. Each edition takes two graduating batches, and 2026 took 2027 and 2028.",
+      "url": "https://press.aboutamazon.com/in/2026/8/amazons-machine-learning-summer-school-turns-five-over-12-000-students-trained-in-ai-ml-skills-across-india",
+      "source": "Amazon India announcement",
+      "windows": [
+        {
+          "s": "2027-05-20",
+          "e": "2027-06-20",
+          "sure": false,
+          "l": "Registration (2026 ran 1 to 14 Jun)"
+        }
+      ],
+      "note": "The 2027 edition is not announced. About 3,000 students were selected in 2026.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:lfx",
+      "kind": "oss",
+      "title": "LFX Mentorship",
+      "organizer": "Linux Foundation",
+      "summary": "Paid three-month mentorships on Linux Foundation and CNCF projects, with three terms a year.",
+      "eligibility": "Open to anyone worldwide. Each project lists its own skills.",
+      "url": "https://www.linuxfoundation.org/about/mentorship-programs/",
+      "source": "linuxfoundation.org",
+      "windows": [
+        {
+          "s": "2027-01-08",
+          "e": "2027-02-07",
+          "sure": false,
+          "l": "Spring 2027 applications (from the RISC-V schedule)"
+        },
+        {
+          "s": "2027-05-13",
+          "e": "2027-05-27",
+          "sure": false,
+          "l": "Summer 2027 (expected from 2026 dates)"
+        },
+        {
+          "s": "2027-07-29",
+          "e": "2027-08-11",
+          "sure": false,
+          "l": "Fall 2027 (expected from 2026 dates)"
+        }
+      ],
+      "note": "Application windows are only about two weeks. Browse projects before the window opens.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:mlh",
+      "kind": "oss",
+      "title": "MLH Fellowship",
+      "organizer": "Major League Hacking",
+      "summary": "A 12-week remote program where you build in small teams on real projects. MLH calls it an internship alternative.",
+      "eligibility": "Developers who can commit about 20 hours a week. Check the region rule below before applying.",
+      "url": "https://fellowship.mlh.io/",
+      "source": "fellowship.mlh.io",
+      "windows": [
+        {
+          "s": "2026-11-01",
+          "e": "2027-01-04",
+          "sure": true,
+          "ns": true,
+          "l": "Spring 2027 applications (close 4 Jan 2027)"
+        }
+      ],
+      "note": "One guide to this batch points to an MLH FAQ note saying applications are not open for India and APAC. Read the FAQ on fellowship.mlh.io first.",
+      "path": "/programs"
+    },
+    {
+      "id": "program:outreachy",
+      "kind": "oss",
+      "title": "Outreachy",
+      "organizer": "Outreachy",
+      "summary": "Paid, remote, three-month internships on open-source and open-science projects, twice a year.",
+      "eligibility": "You must be free for a full-time internship and meet the eligibility rules on outreachy.org.",
+      "url": "https://www.outreachy.org/",
+      "source": "outreachy.org",
+      "windows": [
+        {
+          "s": "2027-02-05",
+          "e": "2027-04-15",
+          "sure": false,
+          "l": "May 2027 round: initial application, then contribution period (2026 ran 6 Feb to 15 Apr)"
+        }
+      ],
+      "note": "The December 2026 round is closed and its interns were announced today. The next round is not published yet.",
+      "path": "/programs"
+    },
+    {
+      "id": "event:national-online",
+      "kind": "hackathon",
+      "title": "National Online Hackathon 2026",
+      "organizer": "Listed on techsnap",
+      "summary": "Free national-level online hackathon. Closes first, so register today.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://techsnap.in/hackathons/december-2026",
+      "source": "techsnap",
+      "windows": [
+        {
+          "e": "2026-12-01",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:buildhybridai",
+      "kind": "hackathon",
+      "title": "#BuildHybridAI 2026",
+      "organizer": "Google",
+      "summary": "Google-hosted build challenge on Devpost for hybrid AI apps.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://devpost.com/hackathons",
+      "source": "Devpost",
+      "windows": [
+        {
+          "e": "2026-12-01",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:kiroween",
+      "kind": "hackathon",
+      "title": "Kiroween 2026: Kiro Hackathon",
+      "organizer": "Kiro (via Internshala)",
+      "summary": "Build with the Kiro AI coding tool in this themed hackathon.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://internshala.com/competitions/",
+      "source": "Internshala",
+      "windows": [
+        {
+          "e": "2026-12-01",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:jiocoder",
+      "kind": "hackathon",
+      "title": "JioCoder Hackathon 2026",
+      "organizer": "Listed on Internshala",
+      "summary": "Open hackathon listed on Internshala. Check the page for the problem tracks.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://internshala.com/competitions/",
+      "source": "Internshala",
+      "windows": [
+        {
+          "e": "2026-12-01",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:hackera",
+      "kind": "hackathon",
+      "title": "Hack Era 2.0",
+      "organizer": "Erazone (via Unstop)",
+      "summary": "Second edition of Erazone’s open hackathon.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://unstop.com/hackathons",
+      "source": "Unstop",
+      "windows": [
+        {
+          "e": "2026-12-01",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:codecrafters",
+      "kind": "hackathon",
+      "title": "CodeCrafters India 2026",
+      "organizer": "HackWithPune (via Unstop)",
+      "summary": "National online hackathon. Registration closes 2 Dec at 6:30 PM IST; teams of 1 to 6.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://techsnap.in/hackathons/december-2026",
+      "source": "techsnap",
+      "windows": [
+        {
+          "e": "2026-12-02",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:codeastra",
+      "kind": "hackathon",
+      "title": "CodeAstra India 2026",
+      "organizer": "WeCodeCoders (via Unstop)",
+      "summary": "National hackathon. One source lists 3 Dec as the date, so confirm on Unstop.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://unstop.com/hackathons",
+      "source": "Unstop",
+      "windows": [
+        {
+          "e": "2026-12-02",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:ml-challenge",
+      "kind": "contest",
+      "title": "ML Challenge (Datathon)",
+      "organizer": "Hack4Hack",
+      "summary": "Two 24-hour machine-learning rounds. Solo or teams of up to 4; students and professionals, any country.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://hack4hack.com/hackathons-december-2026",
+      "source": "Hack4Hack",
+      "windows": [
+        {
+          "e": "2026-12-02",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:pixelcraft",
+      "kind": "contest",
+      "title": "Pixelcraft 2026: UI/UX Design Challenge",
+      "organizer": "Hack4Hack",
+      "summary": "Redesign everyday Indian apps in Figma, React or HTML. Live finale on Sun 6 Dec.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://hack4hack.com/hackathons-december-2026",
+      "source": "Hack4Hack",
+      "windows": [
+        {
+          "e": "2026-12-02",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:clash",
+      "kind": "hackathon",
+      "title": "Clash of Commits",
+      "organizer": "VIT Chennai",
+      "summary": "In-person college hackathon at VIT Chennai.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://techsnap.in/hackathons/december-2026",
+      "source": "techsnap",
+      "windows": [],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:udaya",
+      "kind": "hackathon",
+      "title": "UDAYA 2.0",
+      "organizer": "Dayananda Sagar College of Engineering",
+      "summary": "In-person hackathon in Bengaluru. Free entry.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://techsnap.in/hackathons/december-2026",
+      "source": "techsnap",
+      "windows": [],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:mnitj",
+      "kind": "hackathon",
+      "title": "MNIT Jaipur Student Hackathon 2026",
+      "organizer": "MNIT Jaipur (MIIC)",
+      "summary": "Only for MNIT Jaipur students; registration needs an institute email. Deadline was extended to 5 Dec.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://eventnews.in/upcoming-hackathons-in-india-2026/",
+      "source": "eventnews.in",
+      "windows": [
+        {
+          "e": "2026-12-05",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:buildathon",
+      "kind": "hackathon",
+      "title": "Buildathon 1.0",
+      "organizer": "Buildathon 1.0",
+      "summary": "Round 1 is a free PPT in any sector. Shortlisted teams build for 8 hours on 12 Dec and present on 13 Dec.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-06",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:novastark",
+      "kind": "hackathon",
+      "title": "NovaStark Hacks 2026",
+      "organizer": "NovaStark Hacks",
+      "summary": "100% online, free, with a round-1 screening.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-07",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:apex-ctf",
+      "kind": "contest",
+      "title": "Apex CTF",
+      "organizer": "SVPCET, Nagpur",
+      "summary": "Capture-the-flag security contest. Free to enter.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-07",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:parallax",
+      "kind": "hackathon",
+      "title": "Parallax Hackathon 2026",
+      "organizer": "Invoqe",
+      "summary": "Open online hackathon, free to enter.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-07",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:hackday-dec",
+      "kind": "hackathon",
+      "title": "Hackday Dec",
+      "organizer": "TrishulX",
+      "summary": "Online hackday with an AI/ML focus.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-11",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:opencode",
+      "kind": "hackathon",
+      "title": "OpenCode 2026",
+      "organizer": "IIIT Allahabad",
+      "summary": "Open to JavaScript, TypeScript, Python and Java builders.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-13",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:innovateher",
+      "kind": "hackathon",
+      "title": "InnovateHER Hackathon",
+      "organizer": "Girls Who Code",
+      "summary": "Women-focused hackathon on Devpost.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://devpost.com/hackathons",
+      "source": "Devpost",
+      "windows": [
+        {
+          "e": "2026-12-13",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:pitch-2026",
+      "kind": "hackathon",
+      "title": "Pitch 2026",
+      "organizer": "Pitch 2026",
+      "summary": "Pitching competition for student innovators and early-stage startups. ₹1.75 lakh per track and a ₹20 lakh funding opportunity.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://hack4hack.com/hackathons-december-2026",
+      "source": "Hack4Hack",
+      "windows": [
+        {
+          "e": "2026-12-13",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:buildfest",
+      "kind": "hackathon",
+      "title": "BUILDFEST 2026",
+      "organizer": "Learnix Labs",
+      "summary": "National student hackathon, free online.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-14",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:hirevein",
+      "kind": "hackathon",
+      "title": "HireveinAI Ideathon 2026",
+      "organizer": "HireveinAI Innovations",
+      "summary": "Ideathon for AI/ML and UI/UX ideas.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-15",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:atlas",
+      "kind": "hackathon",
+      "title": "ATLAS Hackathon 2026: Prompt to Product",
+      "organizer": "ATLAS SkillTech University",
+      "summary": "AI/ML and UI/UX build challenge with a very large listed prize pool.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-15",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:nurn",
+      "kind": "hackathon",
+      "title": "Nurn 2026",
+      "organizer": "PSIT, Kanpur",
+      "summary": "National innovation and technology challenge.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.insiderone.in/hackathons",
+      "source": "insiderOne",
+      "windows": [
+        {
+          "e": "2026-12-15",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:codewarriors",
+      "kind": "hackathon",
+      "title": "CodeWarriors India 2026",
+      "organizer": "National hackathon",
+      "summary": "Students only, teams of up to 6.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://techsnap.in/hackathons/december-2026",
+      "source": "techsnap",
+      "windows": [
+        {
+          "e": "2026-12-17",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:ryze",
+      "kind": "hackathon",
+      "title": "Ryze Hacks 2026",
+      "organizer": "Ryze",
+      "summary": "Online hackathon on Devpost.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://devpost.com/hackathons",
+      "source": "Devpost",
+      "windows": [
+        {
+          "e": "2026-12-18",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:chainshift",
+      "kind": "hackathon",
+      "title": "ChainShift 2026: Web3 Hackathon",
+      "organizer": "ChainShift",
+      "summary": "Build 18 to 26 Dec, pitch 27 Dec, results 30 Dec. Sponsor-track prizes announced 2 to 5 Dec.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://eventnews.in/upcoming-hackathons-in-india-2026/",
+      "source": "eventnews.in",
+      "windows": [
+        {
+          "e": "2026-12-16",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free (₹999/team for Round 2)",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:hackpulse",
+      "kind": "hackathon",
+      "title": "HackPulse",
+      "organizer": "HackPulse",
+      "summary": "Team registration closes 20 Dec; idea submission closes 25 Dec.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://eventnews.in/upcoming-hackathons-in-india-2026/",
+      "source": "eventnews.in",
+      "windows": [
+        {
+          "e": "2026-12-20",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Hybrid",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:305codefest",
+      "kind": "hackathon",
+      "title": "305 CodeFest: December 2026",
+      "organizer": "ColorStack at FIU",
+      "summary": "Open online CodeFest on Devpost.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://devpost.com/hackathons",
+      "source": "Devpost",
+      "windows": [
+        {
+          "e": "2026-12-31",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:sih-2026",
+      "kind": "hackathon",
+      "title": "Smart India Hackathon 2026: Grand Finale",
+      "organizer": "Ministry of Education Innovation Cell + AICTE",
+      "summary": "36-hour non-stop finale in December 2026. Idea submission closed on 9 Oct, and exact finale dates are not published yet.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://sih.gov.in/",
+      "source": "sih.gov.in",
+      "windows": [
+        {
+          "e": "2026-10-09",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:icpc-kanpur",
+      "kind": "icpc",
+      "title": "ICPC Kanpur Regional 2026 (onsite)",
+      "organizer": "ICPC Asia West · Kanpur",
+      "summary": "Teams of 3 plus a coach. Registration closed; the online preliminary ran on 3 Oct.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://kanpur.indiaicpc.in/",
+      "source": "kanpur.indiaicpc.in",
+      "windows": [
+        {
+          "e": "2026-09-25",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "₹4,500 per team (onsite)",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:icpc-amritapuri",
+      "kind": "icpc",
+      "title": "ICPC Amritapuri Regional 2026 (onsite)",
+      "organizer": "ICPC Asia West · Amrita",
+      "summary": "Registration closed. Onsite shortlist was due by 15 Oct; 20 slots are reserved for women teams.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://amritaicpc.in/",
+      "source": "amritaicpc.in",
+      "windows": [
+        {
+          "e": "2026-09-25",
+          "sure": null,
+          "ns": true,
+          "l": "Listed registration deadline"
+        }
+      ],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "₹1,500 per team (preliminary)",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:icpc-westcont",
+      "kind": "icpc",
+      "title": "ICPC Asia West Continent Championship",
+      "organizer": "ICPC Asia West",
+      "summary": "Top teams from the regional sites (Amritapuri, Chennai, Kanpur, Mathura and others) qualify for the World Finals path.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://wc.indiaicpc.in/",
+      "source": "wc.indiaicpc.in",
+      "windows": [],
+      "recurring": false,
+      "mode": "On-site",
+      "fee": "Invite only",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:lc-weekly",
+      "kind": "contest",
+      "title": "LeetCode Weekly and Biweekly Contests",
+      "organizer": "LeetCode",
+      "summary": "Standing contests every week. Good practice before ICPC rounds.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://leetcode.com/contest/",
+      "source": "LeetCode",
+      "windows": [],
+      "recurring": true,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:cf-rounds",
+      "kind": "contest",
+      "title": "Codeforces Rounds",
+      "organizer": "Codeforces",
+      "summary": "Rated rounds several times a month. Check the contest page for the next start time.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://codeforces.com/contests",
+      "source": "Codeforces",
+      "windows": [],
+      "recurring": true,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    },
+    {
+      "id": "event:cc-starters",
+      "kind": "contest",
+      "title": "CodeChef Starters",
+      "organizer": "CodeChef",
+      "summary": "Weekly rated contests for all levels.",
+      "eligibility": "Check organizer requirements.",
+      "url": "https://www.codechef.com/contests",
+      "source": "CodeChef",
+      "windows": [],
+      "recurring": true,
+      "mode": "Online",
+      "fee": "Free",
+      "path": "/hackathons"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import '../shared/page.css';
 import './karna.css';
 import Markdown from './Markdown.jsx';
+import SecondBrain, { localDate } from './SecondBrain.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { api } from '../lib/api.js';
 import { stream } from '../lib/stream.js';
@@ -36,6 +37,8 @@ export default function KarnaPage() {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [knowledge, setKnowledge] = useState(true);
   const [memory, setMemory] = useState(false);
+  const [brainOpen, setBrainOpen] = useState(false);
+  const [context, setContext] = useState([]);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [title, setTitle] = useState('');
@@ -91,7 +94,7 @@ export default function KarnaPage() {
         id = c.id; setCur(id); setChats(p => [{ ...c, msgs: [] }, ...p]);
         setTyping(p => ({ ...p, id }));
       }
-      const result = await stream(`/karna/conversations/${id}/stream`, { content: v, knowledge, memory }, chunk => {
+      const result = await stream(`/karna/conversations/${id}/stream`, { content: v, knowledge, memory, workspace_context: context, local_date: localDate() }, chunk => {
         setTyping(p => p ? { ...p, full: p.full + chunk, shown: p.shown + chunk.length } : p);
       }, controller.signal);
       const pair = result.messages.map(normalize);
@@ -188,7 +191,7 @@ export default function KarnaPage() {
 
           <div className="kr-comp">
             {error && <div className="kr-error" role="alert">{error} <button type="button" onClick={() => setError('')}>Dismiss</button></div>}
-            <div className="kr-tools"><button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label></div>
+            <div className="kr-tools"><button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label><button type="button" className={context.length?"sb-active":""} onClick={()=>setBrainOpen(true)}>Second Brain{context.length?` · ${context.length} selected`:""}</button>{context.length>0&&<button type="button" onClick={()=>setContext([])} aria-label="Turn off Second Brain">× Context</button>}</div>
             <div className="kr-box">
               <textarea ref={ta} rows={1} value={text} placeholder="Message KARNA" aria-label="Message KARNA"
                 onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
@@ -198,6 +201,7 @@ export default function KarnaPage() {
           </div>
         </section>
       </div>
+      {brainOpen && <SecondBrain selected={context} onApply={setContext} onClose={()=>setBrainOpen(false)}/>}
       {libraryOpen && <div className="kr-modal-bg" onClick={()=>setLibraryOpen(false)}><section className="kr-library" role="dialog" aria-modal="true" aria-label="Knowledge library" onClick={e=>e.stopPropagation()}><header><div><small>YOUR PRIVATE WORKSPACE</small><h2>Knowledge library</h2></div><button type="button" onClick={()=>setLibraryOpen(false)} aria-label="Close knowledge library">×</button></header><p>Upload notes, syllabi, or documents. KARNA retrieves relevant passages when you ask a question.</p><input ref={fileRef} type="file" hidden accept=".pdf,.docx,.txt,.md,.csv,.json,.py,.java,.js,.ts,.html,.css,.sql" onChange={e=>{upload(e.target.files?.[0]);e.target.value='';}}/><button type="button" className="kr-upload" disabled={busy} onClick={()=>fileRef.current?.click()}>{busy?'Indexing…':'＋ Upload a file'}<small>PDF, DOCX, text, code · up to 5 MB</small></button><input className="kr-search" value={title} placeholder="Note title" onChange={e=>setTitle(e.target.value)}/><textarea value={note} placeholder="Or paste a note here…" onChange={e=>setNote(e.target.value)} maxLength={150000}/><button className="kr-upload" disabled={busy||!note.trim()||!title.trim()} onClick={()=>addSource({title,text:note})}>Index note</button>{libraryError&&<p role="alert" className="kr-error">{libraryError}</p>}<h3>Indexed sources · {library.length}/30</h3>{library.length===0&&<p>No sources yet.</p>}{library.map(s=><div className="kr-source-row" key={s.id}><div><strong>{s.title}</strong><small>{s.chunks} passages · {s.semantic?'Hybrid':'Keyword'}</small></div><button disabled={busy} onClick={()=>deleteSource(s.id)}>Remove</button></div>)}<p className="kr-fine">Removing a source stops future retrieval. Previously saved answers and excerpts remain in chat history until those chats are deleted.</p></section></div>}
     </div>
   );

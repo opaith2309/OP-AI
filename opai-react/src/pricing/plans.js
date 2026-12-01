@@ -574,7 +574,7 @@ export const SIGNATURE_FEATURES = [
   [
     "KARNA Second Brain",
     "Pro & Pro+",
-    "Connect academic information, documents, skills, applications, projects and personal goals."
+    "Phase 1: opt-in saved notes, exams, study records, resume skills and projects. More integrations are planned."
   ],
   [
     "Daily Intelligence Briefing",

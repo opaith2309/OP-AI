@@ -17,6 +17,7 @@ from ...models import Conversation, Document, GmailConnection, KnowledgeSource, 
 from ..membership.models import MembershipGrant, UsageCounter
 from ..membership.service import snapshot
 from ..payments.models import ManualPayment
+from ..passport.models import StudentPassport
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -91,6 +92,8 @@ def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db
     if inspect(dbs.connection()).has_table(ManualPayment.__tablename__):
         # Preserve minimal reconciliation records, but detach the deleted account.
         dbs.execute(update(ManualPayment).where(ManualPayment.user_id==uid).values(user_id=None))
+    if inspect(dbs.connection()).has_table(StudentPassport.__tablename__):
+        dbs.execute(delete(StudentPassport).where(StudentPassport.user_id == uid))
     dbs.commit()
     if s.supabase_service_role_key and s.supabase_url:  # the ONLY use of the service-role key
         requests.delete(f"{s.supabase_url.rstrip('/')}/auth/v1/admin/users/{uid}", timeout=10,
@@ -131,4 +134,7 @@ def export_my_data(uid: str = Depends(current_uid), db: Session = Depends(get_db
         from ..payments.router import view
         from fastapi.encoders import jsonable_encoder
         body['manual_payments'] = jsonable_encoder([view(p) for p in dbs.scalars(select(ManualPayment).where(ManualPayment.user_id==uid)).all()])
+    if inspect(dbs.connection()).has_table(StudentPassport.__tablename__):
+        passport = dbs.get(StudentPassport, uid)
+        body["student_passport"] = {"draft": passport.draft, "handle": passport.handle, "published": passport.published} if passport else None
     return JSONResponse(body, headers={"Content-Disposition": 'attachment; filename="opai-my-data.json"'})

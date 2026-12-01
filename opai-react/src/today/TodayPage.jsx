@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import '../shared/page.css';
 import './today.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import DailyBriefing from './DailyBriefing.jsx';
 import { initTheme } from '../lib/theme.js';
 
 initTheme();
@@ -127,6 +128,7 @@ export default function TodayPage() {
         </header>
 
         <div className="td-grid">
+          <DailyBriefing day={today} />
           {/* ---- exam schedule (main) ---- */}
           <section className="pg-card" aria-labelledby="ex-h">
             <h2 id="ex-h">Exam schedule</h2>

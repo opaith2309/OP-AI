@@ -14,6 +14,12 @@ from sqlalchemy import inspect, text
 from .modules.admin.router import router as admin
 from .modules.membership.router import router as membership
 from .modules.payments.router import router as payments
+from .modules.second_brain.router import router as second_brain
+from .modules.briefing.router import router as briefing
+from .modules.radar.router import router as radar
+from .modules.research.router import router as research
+from .modules.graph.router import router as personal_graph
+from .modules.passport.router import router as passport
 from .modules.academics.ai import router as academics_ai
 from .modules.academics.router import router as academics
 from .modules.account.router import router as account
@@ -45,7 +51,7 @@ app = FastAPI(title="OPAI API", lifespan=lifespan,
 app.add_middleware(Harden)  # added BEFORE CORS so it sits inside it: crash responses still get CORS headers
 app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(s), allow_credentials=True,
                    allow_methods=["*"], allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"])
-for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage, resume, admin, membership, payments):
+for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage, resume, admin, membership, payments, second_brain, briefing, radar, research, passport, personal_graph):
     app.include_router(r)
 
 

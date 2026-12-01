@@ -79,6 +79,7 @@ const GROUPS = [
     items: [
       { id: 'today', label: 'Today', href: '/today', icon: 'sun', ready: true },
       { id: 'karna', label: 'KARNA', href: '/karna', icon: 'sparkles', ready: true },
+      { id: 'graph', label: 'Knowledge Graph', href: '/knowledge-graph', icon: 'book', ready: true },
     ],
   },
   {
@@ -86,6 +87,8 @@ const GROUPS = [
     items: [
       { id: 'internship', label: 'IIT Mail', href: '/iit-mail', icon: 'briefcase', ready: true },
       { id: 'hackathons', label: 'Hackathons', href: '/hackathons', icon: 'bolt', ready: true },
+      { id: 'research', label: 'Research Studio', href: '/research', icon: 'book', ready: true },
+      { id: 'radar', label: 'Opportunity Radar', href: '/radar', icon: 'briefcase', ready: true },
       { id: 'programs', label: 'Programs', href: '/programs', icon: 'cap', ready: true },
       { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder', ready: true },
       { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file', ready: true },
@@ -95,6 +98,7 @@ const GROUPS = [
   {
     label: 'More',
     items: [
+      { id: 'passport', label: 'Student Passport', href: '/passport', icon: 'file', ready: true },
       { id: 'membership', label: 'My Membership', href: '/membership', icon: 'chart', ready: true },
       { id: 'pricing', label: 'Plans & Pricing', href: '/pricing', icon: 'chart', ready: true },
       { id: 'feedback', label: 'Feedback', href: '/feedback', icon: 'chart', ready: true },

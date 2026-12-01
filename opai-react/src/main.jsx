@@ -27,9 +27,18 @@ const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
 const Pricing = lazy(() => import('./pricing/PricingPage.jsx'));
 const Membership = lazy(() => import('./pricing/MembershipPage.jsx'));
 
+const KnowledgeGraph = lazy(() => import('./graph/GraphPage.jsx'));
+const Passport = lazy(() => import('./passport/PassportPage.jsx'));
+const PublicPassport = lazy(() => import('./passport/PublicPassportPage.jsx'));
+const Research = lazy(() => import('./research/ResearchPage.jsx'));
+const Radar = lazy(() => import('./radar/RadarPage.jsx'));
 const Admin = lazy(() => import('./admin/AdminPage.jsx'));
 
 const ROUTES = {
+  '/knowledge-graph': { Page: KnowledgeGraph, title: 'Knowledge Graph · OPAI' },
+  '/passport': { Page: Passport, title: 'Student Passport · OPAI' },
+  '/research': { Page: Research, title: 'Research Studio · OPAI' },
+  '/radar': { Page: Radar, title: 'Opportunity Radar · OPAI' },
   '/admin': { Page: Admin, title: 'Admin · OPAI' },
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
   '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
@@ -53,7 +62,9 @@ const ROUTES = {
 };
 
 const path = window.location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-const { Page, title } = ROUTES[path] || ROUTES['/'];
+const publicPassport = /^\/u\/[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(path);
+const { Page, title } = publicPassport ? {Page: PublicPassport, title: 'Student Passport · OPAI'} : ROUTES[path] || ROUTES['/'];
+if (publicPassport) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.appendChild(tag); }
 document.title = title;
 
 /* Only the landing page and the auth pages are public. Everything else needs a session; the backend re-checks the
@@ -67,7 +78,7 @@ function Ready() {
 }
 
 async function boot() {
-  if (!PUBLIC.has(path)) {
+  if (!PUBLIC.has(path) && !publicPassport) {
     const { data, error } = supabase ? await supabase.auth.getSession() : { data: null };
     if (error) throw error;
     if (!data?.session) {
