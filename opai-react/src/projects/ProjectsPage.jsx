@@ -3,7 +3,7 @@ import './programs.css';
 import './roadmap.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
-import { KINDS, PROGRAMS } from './data.js';
+import { KINDS, PROGRAMS } from '../programs/data.js';
 import Roadmap from './Roadmap.jsx';
 
 initTheme();
