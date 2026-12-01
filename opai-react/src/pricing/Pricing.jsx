@@ -10,7 +10,7 @@ export default function Pricing({ standalone = false }) {
           <p className="op-price-kicker">OPAI / MEMBERSHIP</p>
           <h2 id="op-price-heading">One platform. Every ambition.</h2>
           <p>Your academics. Your intelligence. Your opportunities. Your future.</p>
-          <p className="op-price-notice">Membership roadmap · Plan enforcement is being rolled out. Advanced features are planned; paid checkout is not available.</p>
+          <p className="op-price-notice">Membership roadmap · Plan enforcement is being rolled out. Advanced features are planned; manual UPI checkout is subject to availability in your membership dashboard.</p>
         </header>
         <div className="op-price-grid">
           {PLANS.map(plan => (
@@ -20,7 +20,7 @@ export default function Pricing({ standalone = false }) {
               <p className="op-price-amount">₹{plan.price}<small>{plan.price === 0 ? " · free forever" : " / month"}</small></p>
               <div className="op-price-quota"><strong>{plan.storage}</strong><span>Private file storage</span><strong>{plan.emails}</strong><span>Emails / month</span><strong>{plan.ai}</strong><span>Shared AI requests / day</span></div>
               <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-              {plan.id === 'free' ? <a className="op-price-action" href="/signup">Get started free</a> : <button type="button" className="op-price-action" disabled>Coming soon</button>}
+              {plan.id === 'free' ? <a className="op-price-action" href="/signup">Get started free</a> : <a className="op-price-action" href="/membership">View upgrade options</a>}
             </article>
           ))}
         </div>

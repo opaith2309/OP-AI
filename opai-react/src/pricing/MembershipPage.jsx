@@ -4,6 +4,7 @@ import '../shared/page.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
 import './membership.css';
+import ManualPayments from './ManualPayments.jsx';
 
 initTheme();
 
@@ -40,7 +41,7 @@ export default function MembershipPage() {
   return <main className="op-member">
     <nav className="op-member-nav"><a href="/menu">← Workspace</a><ThemeToggle /></nav>
     <header><img src="/assets/opai-logo-96.png" alt="OPAI" width="44" height="44" /><p>OPAI / MEMBERSHIP</p><h1>My membership</h1><p>Manage your plan and view the usage recorded for your account.</p></header>
-    <section className="op-member-panel"><h2>{data ? `OPAI ${planName}` : "Membership"}</h2><div className="op-member-price">{data ? `₹${enabled ? data.limits.price_inr : 0}` : "—"} <small>/ month · list price</small></div><p>{enabled ? (data.expires_at ? `Complimentary test access until ${new Date(data.expires_at).toLocaleString()}. No charge or auto-renewal.` : "Free plan active. Subscription allowances are enforced by the server.") : "Plan enforcement is not active. Existing service limits apply."}</p><a className="op-member-link" href="/pricing">Compare Free, Pro and Pro+</a></section>
+    <section className="op-member-panel"><h2>{data ? `OPAI ${planName}` : "Membership"}</h2><div className="op-member-price">{data ? `₹${enabled ? data.limits.price_inr : 0}` : "—"} <small>/ month · list price</small></div><p>{enabled ? (data.expires_at ? `Membership access until ${new Date(data.expires_at).toLocaleString()}. No automatic renewal.` : "Free plan active. Subscription allowances are enforced by the server.") : "Plan enforcement is not active. Existing service limits apply."}</p><a className="op-member-link" href="/pricing">Compare Free, Pro and Pro+</a></section>
     <section aria-labelledby="usage-heading"><div className="op-member-nav"><h2 id="usage-heading">Your recorded usage</h2><button type="button" onClick={() => setRefresh(n => n + 1)} disabled={loading}>Refresh</button></div>
       {loading && <p role="status">Loading your usage…</p>}
       {error && <p role="alert">Unable to load usage: {error}</p>}
@@ -60,6 +61,6 @@ export default function MembershipPage() {
       </div><p className="op-member-note">Daily and monthly periods use UTC. Deleted chats or disconnected Gmail history may reduce recorded counts. Subscription quotas are not yet enforced.</p></>}
     </section>
     {enabled && (pending.length>0 || cleanupError) && <section className="op-member-panel"><h2>Unfinished uploads</h2><p>Reserved space can be released after the original upload URL expires. Refresh to update eligibility.</p>{cleanupError && <p role="alert">{cleanupError}</p>}{pending.map(d=><div className="op-member-nav" key={d.id}><p>{d.filename} · {(d.size_bytes/1048576).toFixed(2)} MB</p><button disabled={!d.can_delete || deleting!==null} onClick={()=>removePending(d.id)}>{d.can_delete ? "Remove" : "URL still active"}</button></div>)}</section>}
-    <section className="op-member-panel"><h2>Billing & renewal</h2><p>No paid subscription or renewal is active. Checkout, billing history, invoices and cancellation controls will be available when verified billing is implemented.</p></section>
+    <ManualPayments onChange={()=>setRefresh(n=>n+1)}/>
   </main>;
 }

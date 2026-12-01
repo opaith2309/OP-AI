@@ -5,6 +5,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    manual_payments_enabled: bool = False
+    manual_upi_id: str = ""
+    manual_upi_payee: str = ""
     membership_enabled: bool = False  # opt in after migration and provider capacity checks
     admin_user_ids: str = ""  # comma-separated Supabase user UUIDs; empty disables admin
     app_env: str = "development"

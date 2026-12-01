@@ -5,7 +5,7 @@ import { initTheme } from '../lib/theme.js';
 
 initTheme();
 
-const UPDATED = '1 December 2026';
+const UPDATED = '2 December 2026';
 const CONTACT = 'tiruvenkatesh123@gmail.com';
 
 export default function PrivacyPage() {
@@ -39,6 +39,8 @@ export default function PrivacyPage() {
             <li><b>Technical data.</b> Our hosts keep ordinary server logs (such as IP address and request time) for security and fixing errors.</li>
           </ul>
 
+          <h2>Manual UPI payments</h2>
+          <p>If you use paid membership checkout, we store the order ID, account ID, plan, amount, receiving UPI ID, transaction reference, timestamps and review status. Authorized administrators use this information only to reconcile payments, activate access, prevent duplicate claims and resolve disputes. Do not submit a UPI PIN, OTP, bank password or bank statement. On account deletion, the account link is removed; payment reconciliation records may be retained for fraud prevention, disputes and applicable recordkeeping duties. Contact support to discuss retention or correction.</p>
           <h2>How we use it</h2>
           <p>Only to run the features you use: showing your data back to you, writing answers and study material with KARNA, preparing and sending the emails you ask us to send, and protecting the service from abuse (for example, daily sending limits). We do not use your data for advertising, and we do not use it to train AI models ourselves.</p>
 

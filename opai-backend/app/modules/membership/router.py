@@ -3,7 +3,7 @@ from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select, func
+from sqlalchemy import select, func, inspect, text
 from sqlalchemy.orm import Session
 from ...core.auth import current_uid
 from ...core.config import get_settings
@@ -40,6 +40,15 @@ def grant(body: GrantIn, admin: str = Depends(require_admin), db: Session = Depe
     if not db.get(Profile,uid):
         raise HTTPException(404,'User must have an existing OPAI profile.')
     at = now()
+    # Do not let the complimentary-grant tool overwrite a verified paid period.
+    from ..payments.models import ManualPayment
+    if inspect(db.connection()).has_table(ManualPayment.__tablename__):
+        if db.bind.dialect.name == 'postgresql':
+            db.execute(text('select pg_advisory_xact_lock(hashtextextended(:key, 0))'), {'key':'opai-payment:'+uid})
+        else:
+            db.execute(text('BEGIN IMMEDIATE'))
+        if db.scalar(select(ManualPayment.id).where(ManualPayment.user_id==uid, ManualPayment.status=='approved', ManualPayment.access_until>at).limit(1)):
+            raise HTTPException(409,'Verified paid access cannot be overwritten by the complimentary grant tool.')
     if body.plan == 'free':
         row = db.get(MembershipGrant,uid)
         if row: db.delete(row)

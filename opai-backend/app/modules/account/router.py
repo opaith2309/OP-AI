@@ -4,7 +4,7 @@ import requests
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, inspect
+from sqlalchemy import delete, func, select, inspect, update
 from sqlalchemy.orm import Session
 
 from ...core.auth import current_uid, get_current_user
@@ -16,6 +16,7 @@ from ...models import Conversation, Document, GmailConnection, KnowledgeSource, 
 
 from ..membership.models import MembershipGrant, UsageCounter
 from ..membership.service import snapshot
+from ..payments.models import ManualPayment
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -87,6 +88,9 @@ def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db
     for model in (MembershipGrant, UsageCounter):
         if inspect(dbs.connection()).has_table(model.__tablename__):
             dbs.execute(delete(model).where(model.user_id == uid))
+    if inspect(dbs.connection()).has_table(ManualPayment.__tablename__):
+        # Preserve minimal reconciliation records, but detach the deleted account.
+        dbs.execute(update(ManualPayment).where(ManualPayment.user_id==uid).values(user_id=None))
     dbs.commit()
     if s.supabase_service_role_key and s.supabase_url:  # the ONLY use of the service-role key
         requests.delete(f"{s.supabase_url.rstrip('/')}/auth/v1/admin/users/{uid}", timeout=10,
@@ -123,4 +127,8 @@ def export_my_data(uid: str = Depends(current_uid), db: Session = Depends(get_db
         body["membership"]["historical_usage"] = [{"metric":r.metric,"period":r.period,"used":r.used} for r in dbs.scalars(select(UsageCounter).where(UsageCounter.user_id==uid)).all()]
         grant = dbs.get(MembershipGrant, uid)
         body["membership"]["grant"] = {"plan":grant.plan,"expires_at":grant.expires_at.isoformat(),"updated_at":grant.updated_at.isoformat()} if grant else None
+    if inspect(dbs.connection()).has_table(ManualPayment.__tablename__):
+        from ..payments.router import view
+        from fastapi.encoders import jsonable_encoder
+        body['manual_payments'] = jsonable_encoder([view(p) for p in dbs.scalars(select(ManualPayment).where(ManualPayment.user_id==uid)).all()])
     return JSONResponse(body, headers={"Content-Disposition": 'attachment; filename="opai-my-data.json"'})
