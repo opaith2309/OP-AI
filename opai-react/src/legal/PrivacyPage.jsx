@@ -20,7 +20,15 @@ export default function PrivacyPage() {
         <article className="lg-doc">
           <h1>Privacy Policy</h1>
           <p className="lg-meta">OPAI &middot; Last updated {UPDATED}</p>
-          <p>OPAI is a study and career workspace for students (Today, Academics, KARNA, IIT Mail, Resume Lab and more), built by Tiru Venkatesh and Himesh. This page explains what we collect, why, who else handles it, and how you can remove it. We do not sell your data and we do not show ads.</p>
+          <p>OPAI is a study and career workspace for students (Today, Academics, KARNA, IIT Mail, Resume Lab and more), built by Tiru & Himesh Team. This page explains what we collect, why, who else handles it, and how you can remove it. We do not sell your data and we do not show ads.</p>
+          
+          <h2>Team</h2>
+          <ul>
+            <li><b>Revanth</b></li>
+            <li><b>Jagan</b></li>
+            <li><b>Yozan</b></li>
+            <li><b>Kavya</b></li>
+          </ul>
 
           <h2>What we collect</h2>
           <ul>
