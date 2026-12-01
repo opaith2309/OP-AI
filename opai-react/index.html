@@ -12,27 +12,28 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
-<link rel="preload" as="image" href="/assets/loader/loader-last.jpg" fetchpriority="high">
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* Loading screen. Lives OUTSIDE #root so React mounting never touches it. One still image, opacity-only transitions: nothing to decode or play, nothing to lag. */
-#boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#171717;opacity:1;transition:opacity .45s ease}
+/* Loading screen: just the words "Loading OPAI". Lives OUTSIDE #root so React never touches it. No images, nothing to download. */
+#boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#171717;color:#F5F2EB;opacity:1;transition:opacity .3s ease}
 #boot.out{opacity:0;pointer-events:none}
-#boot img{display:block;width:min(96vw,960px);height:auto;aspect-ratio:960/540;background:#171717;pointer-events:none;-webkit-user-select:none;user-select:none;animation:boot-in .5s ease both}
+#boot p{margin:0;font:500 15px/1 'Space Grotesk',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;animation:boot-in .35s ease both}
+#boot p i{font-style:normal;display:inline-block;width:1.2em;text-align:left;animation:boot-dots 1.2s steps(4,end) infinite;overflow:hidden;vertical-align:bottom}
 @keyframes boot-in{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none;animation:none}}
+@keyframes boot-dots{from{width:0}to{width:1.2em}}
+@media (prefers-reduced-motion:reduce){#boot,#boot p,#boot p i{transition:none;animation:none}}
 </style>
 </head>
 <body id="top">
-<div id="boot" role="status" aria-label="Loading OPAI"><img src="/assets/loader/loader-last.jpg" width="960" height="540" alt="" decoding="async" fetchpriority="high" draggable="false"></div>
+<div id="boot" role="status" aria-label="Loading OPAI"><p>Loading OPAI<i>...</i></p></div>
 <script>
-/* First visit in a browser session: keep the logo up briefly (0.7 s) so the dark screen never just flashes.
+/* First visit in a browser session: keep the logo up briefly (0.35 s) so the dark screen never just flashes.
    Every later page load: leave the moment the page is ready, so navigation never waits on the logo. */
 (function () {
-  var MIN_FIRST = 700, MAX = 10000;
+  var MIN_FIRST = 350, MAX = 10000;
   var boot = document.getElementById('boot'); if (!boot) return;
   var t0 = performance.now(), seen = false, done = false;
   try { seen = sessionStorage.getItem('opai-splash') === '1'; } catch (e) {}

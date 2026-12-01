@@ -60,7 +60,6 @@ function Cockpit() {
 export default function Hero() {
   return (
     <div className="hero">
-      <div className="glow" aria-hidden="true"><i /><i /><i /></div>
       <div className="wrap">
         <Reveal className="badge">
           <span className="beacon" />
