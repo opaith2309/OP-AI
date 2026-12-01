@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy } from 'react';
+import { StrictMode, Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerServiceWorker } from './lib/serviceWorker.js';
 import { supabase } from './lib/supabase.js';
@@ -53,6 +53,12 @@ document.title = title;
    token on every request, so this guard is for experience, not security. */
 const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms']);
 
+/* Mounts only once the lazy page has loaded and rendered (it sits inside <Suspense>), then tells the loading screen it may leave. */
+function Ready() {
+  useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(() => window.__opaiReady?.())); }, []);
+  return null;
+}
+
 async function boot() {
   if (!PUBLIC.has(path)) {
     const { data } = supabase ? await supabase.auth.getSession() : { data: null };
@@ -67,6 +73,7 @@ async function boot() {
     <StrictMode>
       <Suspense fallback={null}>
         <Page />
+        <Ready />
       </Suspense>
     </StrictMode>
   );

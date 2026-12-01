@@ -9,15 +9,50 @@
 <meta property="og:title" content="OPAI &mdash; Your personal operating agent">
 <meta property="og:description" content="One plan for exams, projects, internships and more. Ask KARNA, then approve.">
 <meta property="og:image" content="https://opai.live/assets/landing/network.webp">
-<link rel="icon" type="image/png" href="/icons/favicon-32.png">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
+<link rel="preload" as="image" href="/assets/loader/loader-last.jpg" fetchpriority="low">
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Loading screen. Lives OUTSIDE #root so React mounting never restarts the video. Pure opacity transitions: no layout work. */
+#boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#171717;opacity:1;transition:opacity .45s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot video{display:block;width:min(96vw,960px);height:auto;aspect-ratio:960/540;background:#171717;pointer-events:none;-webkit-user-select:none;user-select:none}
+</style>
 </head>
 <body id="top">
-<div id="root"><div style="min-height:100vh;display:grid;place-items:center;font:500 15px system-ui,sans-serif;color:#8a8478;background:#FBF9F5">Loading OPAI&hellip;</div></div>
+<div id="boot" role="status" aria-label="Loading OPAI"><video muted playsinline preload="auto" width="960" height="540" aria-hidden="true" disablepictureinpicture></video></div>
+<script>
+/* First visit in a browser session: play the full logo intro (about 3.4 s, held 3.5 s so the finished logo lands).
+   Every later page load: show the finished logo as a still and leave the moment the page is ready, so navigation never waits. */
+(function () {
+  var MIN_FIRST = 3500, MAX = 15000, D = '/assets/loader/';
+  var boot = document.getElementById('boot'); if (!boot) return;
+  var v = boot.querySelector('video'), t0 = performance.now(), seen = false, done = false;
+  try { seen = sessionStorage.getItem('opai-splash') === '1'; } catch (e) {}
+  var still = seen || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (still) { v.preload = 'none'; v.poster = D + 'loader-last.jpg'; }
+  else {
+    var mp4 = v.canPlayType('video/mp4; codecs="avc1.640028"');
+    v.poster = D + 'loader-first.jpg'; v.muted = true; v.src = D + (mp4 ? 'opai-loader.mp4' : 'opai-loader.webm');
+    var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); /* autoplay blocked: the poster stays, nothing breaks */
+  }
+  function hide() {
+    if (done) return; done = true;
+    try { sessionStorage.setItem('opai-splash', '1'); } catch (e) {}
+    boot.className = 'out';
+    setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} boot.remove(); }, 520);
+  }
+  window.__opaiReady = function () { setTimeout(hide, still ? 0 : Math.max(0, MIN_FIRST - (performance.now() - t0))); };
+  setTimeout(hide, MAX); /* safety net: never trap the user behind the loader */
+})();
+</script>
+<div id="root"></div>
+<noscript><p style="font:500 15px system-ui,sans-serif;padding:24px;color:#57514A">OPAI needs JavaScript turned on.</p></noscript>
 <script src="/config.js"></script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
