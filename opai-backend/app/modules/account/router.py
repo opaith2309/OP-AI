@@ -4,7 +4,7 @@ import requests
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, inspect
 from sqlalchemy.orm import Session
 
 from ...core.auth import current_uid, get_current_user
@@ -13,6 +13,9 @@ from ...db import get_db, get_db_server
 from ..gmail.router import revoke_and_forget
 from ...integrations.r2 import get_r2_optional
 from ...models import Conversation, Document, GmailConnection, KnowledgeSource, Message, Profile, SentMail, Subject, UserData, ResumeWorkspace
+
+from ..membership.models import MembershipGrant, UsageCounter
+from ..membership.service import snapshot
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -56,10 +59,12 @@ def membership(uid: str = Depends(current_uid), db: Session = Depends(get_db), d
     emails = dbs.scalar(select(func.count()).select_from(SentMail).where(SentMail.user_id == uid, SentMail.sent_at >= month)) or 0
     messages = db.scalar(select(func.count()).select_from(Message).where(Message.user_id == uid, Message.role == "user", Message.created_at >= day)) or 0
     sources = db.scalar(select(func.count()).select_from(KnowledgeSource).where(KnowledgeSource.user_id == uid)) or 0
-    return {"plan": "free", "paid_upgrades_available": False, "quotas_enforced": False,
+    result = snapshot(dbs, uid) if get_settings().membership_enabled else {"plan": "free", "paid_upgrades_available": False, "quotas_enforced": False}
+    reserved = db.scalar(select(func.coalesce(func.sum(Document.size_bytes), 0)).where(Document.user_id == uid)) or 0
+    return {**result, "reserved_file_bytes": int(reserved),
             "file_bytes": int(stored), "emails_logged_this_month": int(emails),
             "messages_saved_today": int(messages), "knowledge_sources": int(sources),
-            "period_timezone": "UTC", "current_file_quota_bytes": get_settings().storage_quota_mb * 1024 * 1024}
+            "period_timezone": "UTC", "current_file_quota_bytes": result.get("limits", {}).get("storage_bytes", get_settings().storage_quota_mb * 1024 * 1024)}
 
 
 @router.delete("", status_code=204)
@@ -78,6 +83,11 @@ def delete_account(uid: str = Depends(current_uid), db: Session = Depends(get_db
         db.execute(delete(model).where(model.user_id == uid))
     db.commit()
     revoke_and_forget(dbs, uid)  # Gmail token + send log
+    # Erase membership data even if the rollout flag has been turned off.
+    for model in (MembershipGrant, UsageCounter):
+        if inspect(dbs.connection()).has_table(model.__tablename__):
+            dbs.execute(delete(model).where(model.user_id == uid))
+    dbs.commit()
     if s.supabase_service_role_key and s.supabase_url:  # the ONLY use of the service-role key
         requests.delete(f"{s.supabase_url.rstrip('/')}/auth/v1/admin/users/{uid}", timeout=10,
                         headers={"apikey": s.supabase_service_role_key,
@@ -108,4 +118,9 @@ def export_my_data(uid: str = Depends(current_uid), db: Session = Depends(get_db
         "gmail": {"connected_as": gm.google_email} if gm else None,
         "sent_mail": [{"to": x.to_addr, "subject": x.subject, "at": x.sent_at.isoformat() if x.sent_at else None} for x in sent],
     }
+    if all(inspect(dbs.connection()).has_table(m.__tablename__) for m in (MembershipGrant, UsageCounter)):
+        body["membership"] = snapshot(dbs, uid)
+        body["membership"]["historical_usage"] = [{"metric":r.metric,"period":r.period,"used":r.used} for r in dbs.scalars(select(UsageCounter).where(UsageCounter.user_id==uid)).all()]
+        grant = dbs.get(MembershipGrant, uid)
+        body["membership"]["grant"] = {"plan":grant.plan,"expires_at":grant.expires_at.isoformat(),"updated_at":grant.updated_at.isoformat()} if grant else None
     return JSONResponse(body, headers={"Content-Disposition": 'attachment; filename="opai-my-data.json"'})

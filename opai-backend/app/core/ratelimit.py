@@ -23,4 +23,7 @@ def ai_guard(uid: str = Depends(current_uid)) -> str:
         if len(q) >= s.ai_per_day or sum(now - t < 60 for t in q) >= s.ai_per_minute:
             raise HTTPException(429, 'AI usage limit reached. Try again later.')
         q.append(now)
+    # Preserve provider safety limits; add durable per-plan request allowance.
+    from ..modules.membership.service import consume_ai
+    consume_ai(uid)
     return uid

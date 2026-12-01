@@ -19,3 +19,6 @@ Base: the latest user-provided `opai(3).zip`. This revision retains the newer Ha
 - Free / Pro ₹29 / Pro+ ₹99 pricing and recorded usage UI are present. Payments, paid activation, subscription quota enforcement and planned premium features are not implemented; paid checkout remains disabled.
 - Resume Lab stores private structured drafts, imported text and up to 10 named snapshots in existing Supabase Postgres. Import is capped at 2 MiB; original bytes are not retained. PDF print uses the existing frontend; DOCX/TXT use the backend. Scanned PDFs require OCR outside this module. Resume analysis is a heuristic, not a certified employer ATS score.
 - AI calls depend on a configured provider, and production costs/quotas must be verified before selling subscriptions.
+
+## Newer membership upgrade
+See `MEMBERSHIP_ENGINE.md` for the additive quota engine, activation flag, migration 0006 and updated limitations. Prior verification above describes the previous revision.

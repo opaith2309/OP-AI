@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    membership_enabled: bool = False  # opt in after migration and provider capacity checks
     admin_user_ids: str = ""  # comma-separated Supabase user UUIDs; empty disables admin
     app_env: str = "development"
     frontend_url: str = "http://localhost:5173"

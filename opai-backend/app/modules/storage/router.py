@@ -1,6 +1,7 @@
 """Private files in Cloudflare R2. Flow: request upload URL -> browser PUTs straight to R2 -> confirm.
 R2 has no RLS, so ownership is enforced here: every URL is minted only after checking the documents table."""
 import re
+from datetime import datetime, timezone, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -13,6 +14,7 @@ from ...core.config import get_settings
 from ...db import get_db
 from ...integrations.r2 import get_r2
 from ...models import Document
+from ..membership.service import plan_for, lock_storage, utc
 
 router = APIRouter(prefix="/storage", tags=["storage"])
 
@@ -62,11 +64,16 @@ def upload_url(body: UploadIn, uid: str = Depends(current_uid), db: Session = De
     s = get_settings()
     if body.content_type not in ALLOWED_TYPES:
         raise HTTPException(415, "File type not allowed")
-    if body.size > s.max_upload_mb * 1024 * 1024:
-        raise HTTPException(413, f"Max file size is {s.max_upload_mb} MB")
+    max_bytes, quota = s.max_upload_mb * 1024 * 1024, s.storage_quota_mb * 1024 * 1024
+    if s.membership_enabled:
+        plan = plan_for(uid)
+        max_bytes, quota = plan["max_file_bytes"], plan["storage_bytes"]
+        lock_storage(db, uid)
+    if body.size > max_bytes:
+        raise HTTPException(413, f"Max file size is {max_bytes // 1048576} MB")
     used = db.scalar(select(func.coalesce(func.sum(Document.size_bytes), 0)).where(Document.user_id == uid)) or 0
-    if used + body.size > s.storage_quota_mb * 1024 * 1024:
-        raise HTTPException(413, f"Storage quota of {s.storage_quota_mb} MB reached")
+    if used + body.size > quota:
+        raise HTTPException(413, f"Storage quota of {quota // 1048576} MB reached")
 
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", body.filename)[-80:]
     doc = Document(user_id=uid, module=body.module, object_key="", filename=body.filename[:200],
@@ -92,7 +99,10 @@ def confirm(doc_id: str, uid: str = Depends(current_uid), db: Session = Depends(
         raise HTTPException(400, "Upload not found in storage")
     if head.get("ContentLength") != d.size_bytes:  # never trust the declared size
         r2.delete_object(Bucket=get_settings().r2_bucket, Key=d.object_key)
-        db.delete(d)
+        if not get_settings().membership_enabled or utc(d.created_at) + timedelta(seconds=URL_TTL) <= datetime.now(timezone.utc):
+            db.delete(d)
+        else:
+            d.status = "pending"
         db.commit()
         raise HTTPException(400, "Uploaded size does not match")
     d.status = "ready"
@@ -122,7 +132,16 @@ def download_url(doc_id: str, uid: str = Depends(current_uid), db: Session = Dep
 @router.delete("/{doc_id}", status_code=204)
 def delete(doc_id: str, uid: str = Depends(current_uid), db: Session = Depends(get_db), r2=Depends(get_r2)):
     d = _own(db, uid, doc_id)
+    if get_settings().membership_enabled and utc(d.created_at) + timedelta(seconds=URL_TTL) > datetime.now(timezone.utc):
+        raise HTTPException(409, "Upload URL is still valid. Wait until it expires before deleting the file.")
     r2.delete_object(Bucket=get_settings().r2_bucket, Key=d.object_key)
     db.delete(d)
     db.commit()
     return Response(status_code=204)
+
+
+@router.get("/pending")
+def pending_uploads(uid: str = Depends(current_uid), db: Session = Depends(get_db)):
+    return [{"id":d.id,"filename":d.filename,"size_bytes":d.size_bytes,"created_at":utc(d.created_at).isoformat(),
+             "can_delete":utc(d.created_at)+timedelta(seconds=URL_TTL)<=datetime.now(timezone.utc)}
+            for d in db.scalars(select(Document).where(Document.user_id==uid,Document.status=="pending").order_by(Document.created_at.desc())).all()]

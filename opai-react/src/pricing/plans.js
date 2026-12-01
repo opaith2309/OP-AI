@@ -58,7 +58,7 @@ export const FEATURE_GROUPS = [
     "title": "KARNA — Personal AI intelligence",
     "rows": [
       [
-        "Daily AI messages",
+        "Daily shared AI requests",
         "10",
         "50",
         "150"

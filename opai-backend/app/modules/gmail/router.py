@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from ..membership.service import reserve_email, snapshot
 from ...core.auth import current_uid
 from ...core.config import get_settings
 from ...db import get_db_server
@@ -122,8 +123,12 @@ def status(uid: str = Depends(current_uid), db: Session = Depends(get_db_server)
     sent_today = db.scalar(select(func.count()).select_from(SentMail).where(
         SentMail.user_id == uid, SentMail.sent_at >= datetime.now(timezone.utc) - timedelta(hours=24))) or 0
     cap = get_settings().gmail_daily_cap
+    remaining = max(0, cap - sent_today)
+    if get_settings().membership_enabled:
+        m = snapshot(db, uid)
+        remaining = max(0, min(remaining, m["limits"]["emails_day"] - m["usage"]["email_day"], m["limits"]["emails_month"] - m["usage"]["email_month"]))
     return {"connected": bool(row), "email": row.google_email if row else None,
-            "configured": _configured(), "remaining_today": max(0, cap - sent_today)}
+            "configured": _configured(), "remaining_today": remaining}
 
 
 def revoke_and_forget(db: Session, uid: str) -> None:
@@ -216,6 +221,10 @@ def send(body: SendIn, uid: str = Depends(current_uid), db: Session = Depends(ge
         fname = re.sub(r'[\r\n"\\/]', "_", doc.filename)[:120]
         msg.add_attachment(data, maintype=maintype or "application", subtype=subtype or "octet-stream", filename=fname)
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+    # Reserve before sending; ambiguous failures consume a credit.
+    if s.membership_enabled:
+        db.commit()
+    remaining = reserve_email(uid)
     try:
         g = requests.post(SEND_URL, json={"raw": raw}, timeout=20,
                           headers={"Authorization": f"Bearer {access}"})
@@ -227,4 +236,4 @@ def send(body: SendIn, uid: str = Depends(current_uid), db: Session = Depends(ge
         raise HTTPException(502, "Gmail rejected the message")
     db.add(SentMail(user_id=uid, to_addr=to, subject=body.subject[:300], gmail_message_id=g.json().get("id")))
     db.commit()
-    return {"sent": True, "attached": bool(attach), "remaining_today": max(0, s.gmail_daily_cap - used - 1)}
+    return {"sent": True, "attached": bool(attach), "remaining_today": min(remaining, max(0, s.gmail_daily_cap - used - 1)) if remaining is not None else max(0, s.gmail_daily_cap - used - 1)}

@@ -12,6 +12,7 @@ from .core.hardening import Harden
 from .db import Base, SessionLocal, engine
 from sqlalchemy import inspect, text
 from .modules.admin.router import router as admin
+from .modules.membership.router import router as membership
 from .modules.academics.ai import router as academics_ai
 from .modules.academics.router import router as academics
 from .modules.account.router import router as account
@@ -43,7 +44,7 @@ app = FastAPI(title="OPAI API", lifespan=lifespan,
 app.add_middleware(Harden)  # added BEFORE CORS so it sits inside it: crash responses still get CORS headers
 app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(s), allow_credentials=True,
                    allow_methods=["*"], allow_headers=["Authorization", "Content-Type"], expose_headers=["X-Request-ID"])
-for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage, resume, admin):
+for r in (account, userdata, gmail, iitmail, karna, knowledge, academics, academics_ai, projects, storage, resume, admin, membership):
     app.include_router(r)
 
 

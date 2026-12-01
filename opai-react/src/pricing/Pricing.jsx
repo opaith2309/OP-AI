@@ -10,7 +10,7 @@ export default function Pricing({ standalone = false }) {
           <p className="op-price-kicker">OPAI / MEMBERSHIP</p>
           <h2 id="op-price-heading">One platform. Every ambition.</h2>
           <p>Your academics. Your intelligence. Your opportunities. Your future.</p>
-          <p className="op-price-notice">Membership roadmap · Features and limits below are planned. Paid upgrades are not yet available.</p>
+          <p className="op-price-notice">Membership roadmap · Plan enforcement is being rolled out. Advanced features are planned; paid checkout is not available.</p>
         </header>
         <div className="op-price-grid">
           {PLANS.map(plan => (
@@ -18,7 +18,7 @@ export default function Pricing({ standalone = false }) {
               <div className="op-price-name"><h3>{plan.name}</h3>{plan.id === 'pro' && <span>Recommended</span>}</div>
               <p className="op-price-desc">{plan.description}</p>
               <p className="op-price-amount">₹{plan.price}<small>{plan.price === 0 ? " · free forever" : " / month"}</small></p>
-              <div className="op-price-quota"><strong>{plan.storage}</strong><span>Private file storage</span><strong>{plan.emails}</strong><span>Emails / month</span><strong>{plan.ai}</strong><span>Planned KARNA messages / day</span></div>
+              <div className="op-price-quota"><strong>{plan.storage}</strong><span>Private file storage</span><strong>{plan.emails}</strong><span>Emails / month</span><strong>{plan.ai}</strong><span>Shared AI requests / day</span></div>
               <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
               {plan.id === 'free' ? <a className="op-price-action" href="/signup">Get started free</a> : <button type="button" className="op-price-action" disabled>Coming soon</button>}
             </article>
@@ -27,7 +27,7 @@ export default function Pricing({ standalone = false }) {
         {standalone && <>
           <section className="op-price-compare" aria-labelledby="op-compare-heading">
             <h2 id="op-compare-heading">Compare memberships</h2>
-            <p>Proposed feature availability. A Yes indicates planned access, not necessarily a feature that is live today.</p>
+            <p>Feature roadmap. A Yes indicates intended access, not necessarily a feature that is live today. Check your membership dashboard for enforced allowances.</p>
             {FEATURE_GROUPS.map(group => <details key={group.title} className="op-price-detail" open>
               <summary>{group.title}</summary>
               <div className="op-price-table-scroll" tabIndex={0} role="region" aria-label={group.title}>
