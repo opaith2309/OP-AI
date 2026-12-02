@@ -19,7 +19,7 @@
 .mnav-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 
 .mnav-item{--mx:50%;--my:50%;--rx:0deg;--ry:0deg;--spot:255,226,190;
-  position:relative;z-index:1;display:flex;align-items:center;gap:14px;height:70px;padding:0 44px 0 14px;border-radius:20px;overflow:hidden;
+  position:relative;z-index:1;display:flex;align-items:center;gap:14px;height:70px;padding:0 14px;border-radius:20px;overflow:hidden;
   border:1px solid var(--line);color:var(--cream);text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.005em;
   background:linear-gradient(150deg,rgba(255,255,255,.065),rgba(255,255,255,.012));
   box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 24px -14px rgba(0,0,0,.6);
@@ -52,7 +52,7 @@
 .mnav-item.is-active:hover .mnav-chip{background:rgba(27,25,23,.13);border-color:rgba(27,25,23,.15)}
 .mnav-ic{width:21px;height:21px;overflow:visible}
 .mnav-ic *{transform-box:fill-box;transform-origin:center}
-.mnav-text{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnav-text{position:relative;z-index:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 
 /* per-icon micro-animations */
 .mnav-item:hover .rays,.mnav-item.is-active[data-icon=sun] .rays{animation:mnav-spin 3.2s linear infinite}
@@ -80,7 +80,7 @@
 
 @media (max-width:760px){
   .mnav-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .mnav-item{height:60px;padding:0 40px 0 10px;gap:10px;font-size:15px}
+  .mnav-item{height:60px;padding:0 10px;gap:10px;font-size:15px}
   .mnav-chip{width:36px;height:36px;border-radius:11px}
   .mnav-hint{display:none}
 }
@@ -88,16 +88,6 @@
 @media (prefers-reduced-motion:reduce){
   .mnav *,.mnav-item,.mnav-pill,.mnav-pill::after{animation:none!important;transition:none!important}
 }
-
-/* green tick on pages that are ready */
-.mnav-ready{position:absolute;right:14px;top:calc(50% - 10.5px);z-index:3;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#34D399,#16A34A);
-  box-shadow:0 0 0 3px rgba(34,197,94,.22),0 5px 12px -3px rgba(22,163,74,.7);animation:mnav-tick .7s 1.1s cubic-bezier(.34,1.56,.64,1) backwards}
-.mnav-ready svg{width:12px;height:12px;overflow:visible}
-.mnav-ready path{stroke-dasharray:22;animation:mnav-draw .5s 1.5s ease-out backwards}
-.mnav-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@keyframes mnav-tick{from{transform:scale(0) rotate(-50deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes mnav-draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.mnav-ready,.mnav-ready path{animation:none}}
 
 /* Laptop / desktop: the whole menu fits one screen, no scrolling. Sizes follow the window height. */
 @media (min-width:761px){

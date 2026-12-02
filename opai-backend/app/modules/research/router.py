@@ -2,18 +2,19 @@
 import json
 from datetime import datetime, timezone
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from sqlalchemy.orm import Session
 from ...core import llm
 from ...core.auth import current_uid
 from ...core.config import get_settings
 from ...core.ratelimit import ai_guard
-from ...db import get_db
+from ...db import get_db, SessionLocal
 from ...models import UserData
 from ..membership.service import effective
 from ..userdata.router import DataIn, put, delete_one
 from ..resume.services import extract_text
+from ..graph.service import professors, AREAS
 
 router = APIRouter(prefix='/research', tags=['research'])
 KEY = 'opai-research-v1'
@@ -65,14 +66,20 @@ class ReviewOut(BaseModel):
     next_steps: list[str] = Field(max_length=8)
 
 
-def access(uid, db):
+def access(uid):
     s = get_settings()
-    plan = effective(db, uid, datetime.now(timezone.utc))[0] if s.membership_enabled else 'beta'
-    return {'available': s.research_studio_enabled, 'ai': s.research_studio_enabled and plan in ('pro_plus','beta')}
+    if not s.research_studio_enabled:
+        return {'available': False, 'ai': False, 'reason': 'disabled'}
+    plan = 'beta'
+    if s.membership_enabled:
+        # Migration 0006 revokes authenticated access to membership tables.
+        with SessionLocal() as server:
+            plan = effective(server, uid, datetime.now(timezone.utc))[0]
+    return {'available': True, 'ai': plan in ('pro_plus','beta'), 'plan': plan, 'ai_configured': bool(s.groq_api_key)}
 
 
-def require(uid, db, ai=False):
-    a = access(uid, db)
+def require(uid, ai=False):
+    a = access(uid)
     if not a['available'] or (ai and not a['ai']):
         raise HTTPException(403, 'Research Studio is disabled.' if not a['available'] else 'KARNA research analysis requires Pro+.')
 
@@ -85,14 +92,29 @@ def load(uid, db):
         raise HTTPException(422, 'Invalid saved research workspace. Export account data before resetting.') from None
 
 
+@router.get('/status')
+def status(response: Response, uid: str = Depends(current_uid)):
+    response.headers['Cache-Control'] = 'private, no-store'
+    return access(uid)
+
+@router.get('/professors')
+def find_professors(area: Literal['all','ml','systems','cv','nlp','data','robotics','other'] = 'all',
+                    q: str = Query(default='', max_length=120), uid: str = Depends(current_uid)):
+    require(uid)
+    term = q.strip().casefold()
+    rows = [{'id': ident, 'name': name, 'institute': institute, 'area': kind, 'area_label': AREAS.get(kind, 'Other')}
+            for ident, (name, institute, kind) in professors().items()
+            if (area == 'all' or area == kind) and term in (name+' '+institute).casefold()]
+    return {'results': rows[:30], 'total': len(rows), 'live_verified': False}
+
 @router.get('/workspace')
 def read(uid: str = Depends(current_uid), db: Session = Depends(get_db)):
-    return {'access': access(uid, db), 'workspace': load(uid, db)}
+    return {'access': access(uid), 'workspace': load(uid, db)}
 
 
 @router.put('/workspace')
 def save(body: Workspace, uid: str = Depends(current_uid), db: Session = Depends(get_db)):
-    require(uid, db)
+    require(uid)
     put(KEY, DataIn(value=body.model_dump()), uid, db)
     return {'workspace': body}
 
@@ -104,14 +126,14 @@ def clear(uid: str = Depends(current_uid), db: Session = Depends(get_db)):
 
 @router.post('/extract')
 def extract(body: ImportIn, uid: str = Depends(current_uid), db: Session = Depends(get_db)):
-    require(uid, db)
+    require(uid)
     result = extract_text(body.filename, body.content)
     return {'text': result['text'][:12000], 'truncated': result['truncated'] or len(result['text']) > 12000}
 
 
 @router.post('/review', response_model=ReviewOut)
 def review(body: ReviewIn, uid: str = Depends(current_uid), db: Session = Depends(get_db)):
-    require(uid, db, ai=True)
+    require(uid, ai=True)
     w = load(uid, db)
     selected = {p.id: p for p in w.papers if p.id in body.ids}
     if len(selected) != len(body.ids) or any(not p.excerpt.strip() for p in selected.values()):

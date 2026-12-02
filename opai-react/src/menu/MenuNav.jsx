@@ -77,32 +77,32 @@ const GROUPS = [
   {
     label: 'Menu',
     items: [
-      { id: 'today', label: 'Today', href: '/today', icon: 'sun', ready: true },
-      { id: 'karna', label: 'KARNA', href: '/karna', icon: 'sparkles', ready: true },
-      { id: 'graph', label: 'Knowledge Graph', href: '/knowledge-graph', icon: 'book', ready: true },
+      { id: 'today', label: 'Today', href: '/today', icon: 'sun' },
+      { id: 'karna', label: 'KARNA', href: '/karna', icon: 'sparkles' },
+      { id: 'graph', label: 'Knowledge Graph', href: '/knowledge-graph', icon: 'book' },
     ],
   },
   {
     label: 'Work',
     items: [
-      { id: 'internship', label: 'IIT Mail', href: '/iit-mail', icon: 'briefcase', ready: true },
-      { id: 'hackathons', label: 'Hackathons', href: '/hackathons', icon: 'bolt', ready: true },
-      { id: 'research', label: 'Research Studio', href: '/research', icon: 'book', ready: true },
-      { id: 'radar', label: 'Opportunity Radar', href: '/radar', icon: 'briefcase', ready: true },
-      { id: 'programs', label: 'Programs', href: '/programs', icon: 'cap', ready: true },
-      { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder', ready: true },
-      { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file', ready: true },
-      { id: 'academics', label: 'Academics', href: '/academics', icon: 'book', ready: true },
+      { id: 'internship', label: 'IIT Mail', href: '/iit-mail', icon: 'briefcase' },
+      { id: 'hackathons', label: 'Hackathons', href: '/hackathons', icon: 'bolt' },
+      { id: 'research', label: 'Research Studio', href: '/research', icon: 'book' },
+      { id: 'radar', label: 'Opportunity Radar', href: '/radar', icon: 'briefcase' },
+      { id: 'programs', label: 'Programs', href: '/programs', icon: 'cap' },
+      { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
+      { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file' },
+      { id: 'academics', label: 'Academics', href: '/academics', icon: 'book' },
     ],
   },
   {
     label: 'More',
     items: [
-      { id: 'passport', label: 'Student Passport', href: '/passport', icon: 'file', ready: true },
-      { id: 'membership', label: 'My Membership', href: '/membership', icon: 'chart', ready: true },
-      { id: 'pricing', label: 'Plans & Pricing', href: '/pricing', icon: 'chart', ready: true },
-      { id: 'feedback', label: 'Feedback', href: '/feedback', icon: 'chart', ready: true },
-      { id: 'home', label: 'Home page', href: '/', icon: 'home', ready: true },
+      { id: 'passport', label: 'Student Passport', href: '/passport', icon: 'file' },
+      { id: 'membership', label: 'My Membership', href: '/membership', icon: 'chart' },
+      { id: 'pricing', label: 'Plans & Pricing', href: '/pricing', icon: 'chart' },
+      { id: 'feedback', label: 'Feedback', href: '/feedback', icon: 'chart' },
+      { id: 'home', label: 'Home page', href: '/', icon: 'home' },
       { id: 'logout', label: 'Log out', href: '/login?out=1', icon: 'logout', danger: true },
     ],
   },
@@ -224,6 +224,7 @@ export default function MenuNav({ initial = 'today', onSelect, navigate = false 
                 key={it.id}
                 ref={(el) => { refs.current[it.id] = el; }}
                 href={it.href}
+                title={it.label}
                 data-icon={it.icon}
                 className={`mnav-item${active === it.id ? ' is-active' : ''}${it.danger ? ' danger' : ''}`}
                 aria-current={active === it.id ? 'page' : undefined}
@@ -238,12 +239,7 @@ export default function MenuNav({ initial = 'today', onSelect, navigate = false 
                   </svg>
                 </span>
                 <span className="mnav-text">{it.label}</span>
-                {it.ready && (
-                  <span className="mnav-ready" title="Ready">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                    <span className="mnav-sr">Ready</span>
-                  </span>
-                )}
+
               </a>
             ))}
           </div>

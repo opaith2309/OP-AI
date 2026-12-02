@@ -3,10 +3,9 @@ import '../shared/page.css';
 import './radar.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
-import { api } from '../lib/api.js';
+import { workspaceApi as api } from '../lib/workspaceApi.js';
 
 initTheme();
-const KEY = 'opai-radar-saved-v1';
 const KINDS = {all:'All categories',oss:'Open source',contest:'Contests',learning:'Learning',startup:'Startups',hackathon:'Hackathons',icpc:'ICPC'};
 const STATUS = {deadline_today_check:'Listed deadline today · verify time',date_listed_check:'Listed date · verify registration',upcoming_listed:'Listed upcoming window · verify',estimated:'Estimated window · not announced',recurring_check:'Recurring · check next date',unknown:'No registration date',past:'Past listed deadline'};
 const initial = {interests:'',use_resume:false,kind:'all',include_past:false,saved_only:false};
@@ -39,10 +38,10 @@ export default function RadarPage() {
   async function toggle(id) {
     if (!data || saving || busy || !valid()) return;
     const n = seq.current;
-    const next = data.saved_ids.includes(id) ? data.saved_ids.filter(x => x !== id) : [...data.saved_ids,id];
     setSaving(true); setError('');
     try {
-      await api(`/data/${KEY}`,{method:'PUT',body:{value:next}});
+      const saved = await api('/radar/shortlist',{method:'PUT',body:{id,saved:!data.saved_ids.includes(id)}});
+      const next = saved.saved_ids;
       if (n !== seq.current || !valid()) return;
       setData(d => ({...d,saved_ids:next,saved_count:next.length,results:d.results.map(r => ({...r,saved:next.includes(r.id)})).filter(r=>!d.saved_only || r.saved || r.tracked_elsewhere)}));
     } catch(e) { if (n === seq.current && valid()) setError(e.message); }
@@ -67,7 +66,7 @@ export default function RadarPage() {
       {access?.available===false && <p className="radar-notice">Opportunity Radar is currently disabled.</p>}
       {busy && <p role="status" className="radar-notice">Reading the catalog…</p>}
       {visible && <section aria-live="polite">
-        <div className="radar-notice"><strong>Catalog snapshot, not a live feed.</strong> {visible.source}. Dates are compared to {visible.as_of} (IST). Always check the organizer or listing page for availability, deadline time, eligibility and fees. A bookmark is not an application.</div>
+        <div className="radar-notice"><strong>Connected to OPAI catalog · not a live feed.</strong> {visible.source}. Dates are compared to {visible.as_of} (IST). Always check the organizer or listing page for availability, deadline time, eligibility and fees. A bookmark is not an application.</div>
         <div className="radar-stats"><div><b>{visible.catalog_size}</b><span>Catalog entries</span></div><div><b>{visible.results.length}</b><span>Shown</span></div><div><b>{visible.saved_count}</b><span>Radar shortlist</span></div></div>
         {visible.profile_used && <p className="radar-notice">Resume context used: {visible.profile.target_role || 'No saved target role'}{visible.profile.skills.length ? ` · ${visible.profile.skills.join(', ')}` : ' · No saved skills'}</p>}
         {!visible.results.length && <p className="radar-notice">No entries in this view. Change the category or include past dates.</p>}

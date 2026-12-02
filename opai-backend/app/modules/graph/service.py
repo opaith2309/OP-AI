@@ -20,15 +20,20 @@ GROUPS = {'skill':'Skills','subject':'Subjects','project':'Projects','paper':'Re
 AREAS = {'ml':'AI / ML','systems':'Systems','cv':'Vision','nlp':'NLP','data':'Data','robotics':'Robotics','other':'Other'}
 
 
-def available(uid):
+def access(uid):
     s = get_settings()
     if not s.knowledge_graph_enabled:
-        return False
+        return {'available': False, 'reason': 'disabled'}
     if not s.membership_enabled:
-        return True
-    # Membership tables are server-only; never query them under the authenticated RLS role.
+        return {'available': True, 'plan': 'beta', 'reason': None}
     with SessionLocal() as db:
-        return effective(db, uid, datetime.now(timezone.utc))[0] == 'pro_plus'
+        plan = effective(db, uid, datetime.now(timezone.utc))[0]
+    return {'available': plan == 'pro_plus', 'plan': plan,
+            'reason': None if plan == 'pro_plus' else 'membership_required'}
+
+
+def available(uid):
+    return access(uid)['available']
 
 
 def require_access(uid):

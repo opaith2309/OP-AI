@@ -78,6 +78,7 @@ function Ready() {
 }
 
 async function boot() {
+  if (window.__opaiRedirecting) return; // being sent to the official address; do not start auth here
   if (!PUBLIC.has(path) && !publicPassport) {
     const { data, error } = supabase ? await supabase.auth.getSession() : { data: null };
     if (error) throw error;

@@ -50,6 +50,26 @@
 <div id="root"></div>
 <noscript><p style="font:500 15px system-ui,sans-serif;padding:24px;color:#57514A">OPAI needs JavaScript turned on.</p></noscript>
 <script src="/config.js"></script>
+<script>
+/* ONE official address. A browser keeps one login per address, so www.site.com, site.com and the *.vercel.app address each
+   need their own login. If /config.js sets canonicalOrigin, every other address (the www/bare twin automatically, plus
+   anything in redirectHosts) is sent to it BEFORE the app starts, keeping path, query and #hash (OAuth/e-mail links need them). */
+(function () {
+  try {
+    var cfg = window.OPAI_CONFIG || {};
+    if (!cfg.canonicalOrigin) return;
+    var u = new URL(cfg.canonicalOrigin);
+    if (u.protocol !== 'https:' && u.hostname !== 'localhost') return;
+    var h = location.hostname;
+    var twin = h === 'www.' + u.hostname || u.hostname === 'www.' + h;
+    var listed = (cfg.redirectHosts || []).indexOf(h) > -1;
+    if (h !== u.hostname && (twin || listed)) {
+      window.__opaiRedirecting = true;
+      location.replace(u.origin + location.pathname + location.search + location.hash);
+    }
+  } catch (e) { /* never block the app because of this */ }
+})();
+</script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
