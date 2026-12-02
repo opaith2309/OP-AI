@@ -14,6 +14,7 @@ const Login = lazy(() => import('./login/LoginPage.jsx'));
 const Menu = lazy(() => import('./menu/MenuPage.jsx'));
 const Hackathons = lazy(() => import('./hackathons/HackathonsPage.jsx'));
 const Academics = lazy(() => import('./academics/AcademicsPage.jsx'));
+const Attendance = lazy(() => import('./attendance/AttendancePage.jsx'));
 const IitMail = lazy(() => import('./iitmail/IitMailPage.jsx'));
 const Projects = lazy(() => import('./projects/ProjectsPage.jsx'));
 const Resume = lazy(() => import('./resume/ResumePage.jsx'));
@@ -41,6 +42,7 @@ const ROUTES = {
   '/hackathons': { Page: Hackathons, title: 'Hackathons \u00b7 OPAI' },
   '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
   '/academics': { Page: Academics, title: 'Academics \u00b7 OPAI' },
+  '/attendance': { Page: Attendance, title: 'CGPA & Attendance \u00b7 OPAI' },
   '/projects': { Page: Projects, title: 'Projects \u00b7 OPAI' },
   '/resume': { Page: Resume, title: 'Resume Lab \u00b7 OPAI' },
   '/programs': { Page: Programs, title: 'Programs \u00b7 OPAI' },

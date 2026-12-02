@@ -90,6 +90,7 @@ const GROUPS = [
       { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
       { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file' },
       { id: 'academics', label: 'Academics', href: '/academics', icon: 'book' },
+      { id: 'attendance', label: 'CGPA & Attendance', href: '/attendance', icon: 'calendar' },
     ],
   },
   {

@@ -7,9 +7,9 @@ class AIUnavailable(Exception):
     pass
 
 
-def stream(messages, *, json_mode=False, max_tokens=4096):
+def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
     s = get_settings()
-    providers = [(s.groq_api_key, s.groq_model, 'https://api.groq.com/openai/v1')]
+    providers = [(s.groq_api_key, model or s.groq_model, 'https://api.groq.com/openai/v1')]  # model=: e.g. the vision model for photos
     for key, model, base in providers:
         if not key:
             continue
@@ -51,5 +51,5 @@ def stream(messages, *, json_mode=False, max_tokens=4096):
     raise AIUnavailable('AI is unavailable. Check provider configuration or try again later.')
 
 
-def complete(messages, *, json_mode=False, max_tokens=4096):
-    return ''.join(stream(messages, json_mode=json_mode, max_tokens=max_tokens))
+def complete(messages, *, json_mode=False, max_tokens=4096, model=None):
+    return ''.join(stream(messages, json_mode=json_mode, max_tokens=max_tokens, model=model))
