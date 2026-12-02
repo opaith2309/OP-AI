@@ -19,8 +19,6 @@ html[data-theme=light] .mnav-item{--spot:217,119,6;background:linear-gradient(15
 html[data-theme=light] .mnav-item:hover{box-shadow:0 1px 0 #fff inset,0 22px 32px -16px rgba(60,40,10,.4)}
 html[data-theme=light] .mnav-item.danger{--spot:225,29,72}
 html[data-theme=light] .mnav-item.is-active{background:transparent;box-shadow:none;color:#F5F2EB}
-html[data-theme=light] .mnav-chip{background:rgba(27,25,23,.06);border-color:rgba(27,25,23,.08)}
-html[data-theme=light] .mnav-item.is-active .mnav-chip,html[data-theme=light] .mnav-item.is-active:hover .mnav-chip{background:rgba(245,242,235,.14);border-color:rgba(245,242,235,.18)}
 html[data-theme=light] .mnav-hint{color:rgba(87,81,74,.7)}
 html[data-theme=light] .mnav-hint kbd{background:rgba(255,255,255,.6)}
 html[data-theme=light] .mnav-item:focus-visible{outline-color:#1B1917}

@@ -2,106 +2,36 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { logout } from '../lib/session.js';
 import './menuNav.css';
 
-/* ---------- icons (inline SVG, no dependency). Classed parts get their own hover animation. ---------- */
-const ICONS = {
-  sun: (
-    <>
-      <g className="rays"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g>
-      <circle cx="12" cy="12" r="4" />
-    </>
-  ),
-  sparkles: (
-    <g className="spark">
-      <path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" />
-      <path d="M19 3v4M21 5h-4M19 17v4M21 19h-4" />
-    </g>
-  ),
-  calendar: (
-    <>
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
-    </>
-  ),
-  briefcase: (
-    <>
-      <rect x="2" y="7" width="20" height="14" rx="2" />
-      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    </>
-  ),
-  bolt: <path className="bolt" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
-  cap: (
-    <>
-      <path d="M22 10L12 5 2 10l10 5 10-5z" />
-      <path d="M6 12v5c3 3 9 3 12 0v-5" />
-    </>
-  ),
-  folder: <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" />,
-  file: (
-    <>
-      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z" />
-      <path d="M14 2v6h6M8 13h8M8 17h5" />
-    </>
-  ),
-  book: (
-    <>
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </>
-  ),
-  chart: (
-    <>
-      <path d="M3 3v18h18" />
-      <path className="bar" style={{ '--k': 0 }} d="M7 17v-4" />
-      <path className="bar" style={{ '--k': 1 }} d="M11 17V9" />
-      <path className="bar" style={{ '--k': 2 }} d="M15 17v-6" />
-      <path className="bar" style={{ '--k': 3 }} d="M19 17V6" />
-    </>
-  ),
-  feedback: (
-    <g className="pen">
-      <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-      <path d="M18.4 2.6a2 2 0 0 1 3 3L12 15l-4 1 1-4z" />
-    </g>
-  ),
-  home: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
-  logout: (
-    <>
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <g className="arrow"><path d="M16 17l5-5-5-5M21 12H9" /></g>
-    </>
-  ),
-};
-
 /* ---------- menu data. Change hrefs here when the other pages are converted. ---------- */
 const GROUPS = [
   {
     label: 'Menu',
     items: [
-      { id: 'today', label: 'Today', href: '/today', icon: 'sun' },
-      { id: 'karna', label: 'KARNA', href: '/karna', icon: 'sparkles' },
+      { id: 'today', label: 'Today', href: '/today' },
+      { id: 'karna', label: 'KARNA', href: '/karna' },
     ],
   },
   {
     label: 'Work',
     items: [
-      { id: 'internship', label: 'IIT Mail', href: '/iit-mail', icon: 'briefcase' },
-      { id: 'hackathons', label: 'Hackathons', href: '/hackathons', icon: 'bolt' },
-      { id: 'programs', label: 'Programs', href: '/programs', icon: 'cap' },
-      { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
-      { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file' },
-      { id: 'academics', label: 'Academics', href: '/academics', icon: 'book' },
-      { id: 'attendance', label: 'CGPA & Attendance', href: '/attendance', icon: 'calendar' },
+      { id: 'internship', label: 'IIT Mail', href: '/iit-mail' },
+      { id: 'hackathons', label: 'Hackathons', href: '/hackathons' },
+      { id: 'programs', label: 'Programs', href: '/programs' },
+      { id: 'projects', label: 'Projects', href: '/projects' },
+      { id: 'resume', label: 'Resume Lab', href: '/resume' },
+      { id: 'academics', label: 'Academics', href: '/academics' },
+      { id: 'attendance', label: 'CGPA & Attendance', href: '/attendance' },
     ],
   },
   {
     label: 'More',
     items: [
-      { id: 'passport', label: 'Student Passport', href: '/passport', icon: 'file' },
-      { id: 'membership', label: 'My Membership', href: '/membership', icon: 'chart' },
-      { id: 'pricing', label: 'Plans & Pricing', href: '/pricing', icon: 'chart' },
-      { id: 'feedback', label: 'Feedback', href: '/feedback', icon: 'chart' },
-      { id: 'home', label: 'Home page', href: '/', icon: 'home' },
-      { id: 'logout', label: 'Log out', href: '/login?out=1', icon: 'logout', danger: true },
+      { id: 'passport', label: 'Student Passport', href: '/passport' },
+      { id: 'membership', label: 'My Membership', href: '/membership' },
+      { id: 'pricing', label: 'Plans & Pricing', href: '/pricing' },
+      { id: 'feedback', label: 'Feedback', href: '/feedback' },
+      { id: 'home', label: 'Home page', href: '/' },
+      { id: 'logout', label: 'Log out', href: '/login?out=1', danger: true },
     ],
   },
 ];
@@ -162,21 +92,36 @@ export default function MenuNav({ initial = 'today', onSelect, navigate = false 
     setActive(item.id);
   };
 
-  /* Cursor spotlight + a gentle 3D tilt toward the pointer. */
+  /* Cursor spotlight + a gentle 3D tilt toward the pointer (mouse only, so touch screens never wobble). */
   const onPointerMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
     el.style.setProperty('--mx', `${x}px`);
     el.style.setProperty('--my', `${y}px`);
-    el.style.setProperty('--ry', `${(x / r.width - 0.5) * 10}deg`);
-    el.style.setProperty('--rx', `${-(y / r.height - 0.5) * 10}deg`);
+    el.style.setProperty('--ry', `${(x / r.width - 0.5) * 8}deg`);
+    el.style.setProperty('--rx', `${-(y / r.height - 0.5) * 8}deg`);
   };
 
   const onPointerLeave = (e) => {
     e.currentTarget.style.setProperty('--rx', '0deg');
     e.currentTarget.style.setProperty('--ry', '0deg');
+  };
+
+  /* Tap / click: a ripple grows from the exact touch point, plus a tiny haptic tick on phones. */
+  const onPointerDown = (e) => {
+    const el = e.currentTarget;
+    const host = el.querySelector('.mnav-ripples');
+    if (!host) return;
+    const r = el.getBoundingClientRect();
+    const dot = document.createElement('i');
+    dot.style.left = `${e.clientX - r.left}px`;
+    dot.style.top = `${e.clientY - r.top}px`;
+    host.appendChild(dot);
+    setTimeout(() => dot.remove(), 700);
+    if (e.pointerType === 'touch') navigator.vibrate?.(8);
   };
 
   /* Arrow keys / Home / End move focus; up/down jump to the nearest item in the next row. */
@@ -223,21 +168,16 @@ export default function MenuNav({ initial = 'today', onSelect, navigate = false 
                 ref={(el) => { refs.current[it.id] = el; }}
                 href={it.href}
                 title={it.label}
-                data-icon={it.icon}
                 className={`mnav-item${active === it.id ? ' is-active' : ''}${it.danger ? ' danger' : ''}`}
                 aria-current={active === it.id ? 'page' : undefined}
                 style={{ '--i': it.i }}
                 onClick={(e) => onClick(e, it)}
                 onPointerMove={onPointerMove}
                 onPointerLeave={onPointerLeave}
+                onPointerDown={onPointerDown}
               >
-                <span className="mnav-chip">
-                  <svg className="mnav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {ICONS[it.icon]}
-                  </svg>
-                </span>
                 <span className="mnav-text">{it.label}</span>
-
+                <span className="mnav-ripples" aria-hidden="true" />
               </a>
             ))}
           </div>
