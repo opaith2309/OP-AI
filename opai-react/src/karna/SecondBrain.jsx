@@ -9,7 +9,6 @@ const OPTIONS = [
   ['projects', 'Projects', 'Recent project names, goals and progress.'],
   ['resume', 'Resume Lab', 'Skills, education and target role; no contact fields.'],
   ['tracking', 'Opportunity tracking', 'Counts of bookmarked programs and hackathons.'],
-  ['graph', 'Personal Knowledge Graph', 'Pro+ · Selected record titles and recorded relationships across projects, skills, research, documents and opportunities.'],
 ];
 export function localDate() {
   const d = new Date();
@@ -19,7 +18,6 @@ export default function SecondBrain({ selected, onApply, onClose }) {
   const [draft, setDraft] = useState(selected);
   const [note, setNote] = useState('');
   const [available, setAvailable] = useState(false);
-  const [graphAvailable,setGraphAvailable]=useState(false);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -27,7 +25,7 @@ export default function SecondBrain({ selected, onApply, onClose }) {
   const [preview, setPreview] = useState(null);
   useEffect(() => {
     let live = true;
-    api('/karna/second-brain').then(r => { if(live) {setNote(r.notes);setAvailable(r.available);setGraphAvailable(r.graph_available===true);if(!r.graph_available)setDraft(p=>p.filter(x=>x!=='graph'));setLoaded(true);} }).catch(e => {if(live)setError(e.message);});
+    api('/karna/second-brain').then(r => { if(live) {setNote(r.notes);setAvailable(r.available);setDraft(p=>p.filter(x=>OPTIONS.some(o=>o[0]===x)));setLoaded(true);} }).catch(e => {if(live)setError(e.message);});
     return () => {live=false;};
   }, []);
   async function run(action) {
@@ -44,7 +42,7 @@ export default function SecondBrain({ selected, onApply, onClose }) {
     <textarea id="sb-note" rows={4} maxLength={4000} value={note} disabled={!loaded||busy} onChange={e=>{setNote(e.target.value);setPreview(null);}} placeholder="I am learning Java. I prefer short study sessions…"/>
     <div className="sb-actions"><button type="button" disabled={!loaded||busy} onClick={()=>run(async()=>{const r=await api('/karna/second-brain/notes',{method:'PUT',body:{notes:note}});setNote(r.notes);setPreview(null);setStatus('Memory saved.');})}>Save memory</button><button type="button" disabled={!loaded||busy} onClick={()=>run(async()=>{await api('/karna/second-brain/notes',{method:'DELETE'});setNote('');setPreview(null);setStatus('Memory cleared.');})}>Clear memory</button></div>
     <h3>Choose context</h3>
-    <div className="sb-options">{OPTIONS.map(([k,t,d])=><label key={k}><input type="checkbox" checked={draft.includes(k)} disabled={!available||busy||(k==='graph'&&!graphAvailable)} onChange={()=>toggle(k)}/><span><strong>{t}</strong><small>{d}</small></span></label>)}</div>
+    <div className="sb-options">{OPTIONS.map(([k,t,d])=><label key={k}><input type="checkbox" checked={draft.includes(k)} disabled={!available||busy} onChange={()=>toggle(k)}/><span><strong>{t}</strong><small>{d}</small></span></label>)}</div>
     <p className="kr-fine">Selected excerpts may be sent to Groq and saved alongside replies. Preview reflects saved server records at preview time; records may change before sending and unsynced edits may not appear. Clear memory stops future note retrieval; prior chat history and responses can still contain previous context.</p>
     {error && <p role="alert" className="kr-error">{error}</p>}{status&&<p role="status">{status}</p>}
     <div className="sb-actions"><button type="button" disabled={!available||busy||!draft.length} onClick={()=>run(async()=>setPreview((await api('/karna/second-brain/preview',{method:'POST',body:{categories:draft,local_date:localDate()}})).sources))}>Preview context</button><button type="button" disabled={!available||busy||!draft.length} onClick={()=>{onApply(draft);onClose();}}>Use selected context</button><button type="button" onClick={()=>{onApply([]);onClose();}}>Turn off</button></div>

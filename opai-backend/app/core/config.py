@@ -5,10 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    knowledge_graph_enabled: bool = True
     student_passport_enabled: bool = True
-    research_studio_enabled: bool = True
-    opportunity_radar_enabled: bool = True  # independent rollback switch
     daily_briefing_enabled: bool = True  # independent rollback switch; also respects Second Brain access
     second_brain_enabled: bool = True  # opt-in per message; Pro/Pro+ when membership enforcement is on
     manual_payments_enabled: bool = False

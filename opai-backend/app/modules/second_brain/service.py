@@ -10,8 +10,8 @@ from ...db import SessionLocal
 from ...models import UserData, Subject, Project, ResumeWorkspace
 from ..membership.service import effective
 
-Category = Literal['notes', 'today', 'academics', 'projects', 'resume', 'tracking', 'graph']
-CATEGORIES = ['notes', 'today', 'academics', 'projects', 'resume', 'tracking', 'graph']
+Category = Literal['notes', 'today', 'academics', 'projects', 'resume', 'tracking']
+CATEGORIES = ['notes', 'today', 'academics', 'projects', 'resume', 'tracking']
 NOTES_KEY = 'opai-second-brain-v1'
 TITLES = {'notes': 'Personal memory notes', 'today': 'Today planner', 'academics': 'Academics', 'projects': 'Project Studio', 'resume': 'Resume Lab', 'tracking': 'Opportunity tracking'}
 
@@ -73,10 +73,6 @@ def collect(db, uid, categories, local_date=None):
     day = local_date or datetime.now(timezone.utc).date()
     out = []
     for category in dict.fromkeys(categories):
-        if category == 'graph':
-            from ..graph.service import context
-            out.append(context(db, uid))
-            continue
         if category == 'notes':
             # Short memory excerpts, not the full note store.
             data = {'user_written_notes': notes(db, uid)[:1000]}

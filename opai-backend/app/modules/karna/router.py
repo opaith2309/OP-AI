@@ -29,7 +29,7 @@ class MsgIn(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
     knowledge: bool = True
     memory: bool = False
-    workspace_context: list[Category] = Field(default_factory=list, max_length=7)
+    workspace_context: list[Category] = Field(default_factory=list, max_length=6)
     local_date: date | None = None
 
 

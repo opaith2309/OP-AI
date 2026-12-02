@@ -79,7 +79,6 @@ const GROUPS = [
     items: [
       { id: 'today', label: 'Today', href: '/today', icon: 'sun' },
       { id: 'karna', label: 'KARNA', href: '/karna', icon: 'sparkles' },
-      { id: 'graph', label: 'Knowledge Graph', href: '/knowledge-graph', icon: 'book' },
     ],
   },
   {
@@ -87,8 +86,6 @@ const GROUPS = [
     items: [
       { id: 'internship', label: 'IIT Mail', href: '/iit-mail', icon: 'briefcase' },
       { id: 'hackathons', label: 'Hackathons', href: '/hackathons', icon: 'bolt' },
-      { id: 'research', label: 'Research Studio', href: '/research', icon: 'book' },
-      { id: 'radar', label: 'Opportunity Radar', href: '/radar', icon: 'briefcase' },
       { id: 'programs', label: 'Programs', href: '/programs', icon: 'cap' },
       { id: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
       { id: 'resume', label: 'Resume Lab', href: '/resume', icon: 'file' },

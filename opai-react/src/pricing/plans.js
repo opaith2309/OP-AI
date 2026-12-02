@@ -582,19 +582,9 @@ export const SIGNATURE_FEATURES = [
     "Personalized study targets, exams, opportunities, applications and deadlines."
   ],
   [
-    "Opportunity Radar",
-    "Pro & Pro+",
-    "Discover relevant internships, hackathons, scholarships, research and competitions."
-  ],
-  [
     "KARNA Autopilot",
     "Pro+",
     "Prepare applications, draft outreach, organize documents and create tasks. External actions require approval."
-  ],
-  [
-    "Personal Knowledge Graph",
-    "Pro+",
-    "Connect subjects, skills, documents, papers, professors, internships and projects."
   ],
   [
     "Student Growth Intelligence",

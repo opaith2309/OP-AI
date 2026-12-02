@@ -1,6 +1,6 @@
 # OPAI Student Passport
 
-Additive module on top of Research Studio release. Existing feature APIs, payment, membership, KARNA, and Resume Lab UI are preserved. Existing account deletion/export endpoints are extended to include Passport.
+Additive module on top of the earlier releases. Existing feature APIs, payment, membership, KARNA, and Resume Lab UI are preserved. Existing account deletion/export endpoints are extended to include Passport.
 
 ## Deployment
 1. Run `opai-backend/supabase/migrations/0008_student_passports.sql` in Supabase SQL Editor after 0007. Server-only table with RLS enabled and no anon/authenticated direct privileges. The backend uses its existing privileged database session for this table and filters private operations by verified user UUID.
