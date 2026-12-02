@@ -9,6 +9,23 @@ import { startCloudSync } from './lib/cloudSync.js';
    To add a page: create src/<name>/Page.jsx, then add one line to ROUTES below.
    Pages are lazy-loaded, so each one only ships its own CSS. Links between pages are
    normal <a href="/menu"> links (full load), so styles never leak from one page to another. */
+/* After a deploy, an old tab or cached index.html can point at chunk files that no longer exist.
+   Reload once to pick up the new build (guarded so it can never loop). */
+function reloadOnceForNewBuild() {
+  try {
+    const k = 'opai-chunk-reload';
+    const last = Number(sessionStorage.getItem(k) || 0);
+    if (Date.now() - last < 15000) return;
+    sessionStorage.setItem(k, String(Date.now()));
+  } catch { /* storage blocked: still try once */ }
+  window.location.reload();
+}
+window.addEventListener('vite:preloadError', (e) => { e.preventDefault(); reloadOnceForNewBuild(); });
+window.addEventListener('unhandledrejection', (e) => {
+  const msg = String(e?.reason?.message || e?.reason || '');
+  if (/dynamically imported module|Importing a module script failed|Failed to fetch dynamically/i.test(msg)) reloadOnceForNewBuild();
+});
+
 const Landing = lazy(() => import('./pages/Landing.jsx'));
 const Login = lazy(() => import('./login/LoginPage.jsx'));
 const Menu = lazy(() => import('./menu/MenuPage.jsx'));
