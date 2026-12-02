@@ -11,8 +11,8 @@ export async function extractResume(file) {
   });
   return resumeApi('/extract', 'POST', { filename: file.name, content }, 45000);
 }
-export async function exportResume(resume, format) {
-  const out = await resumeApi('/export', 'POST', { resume, format });
+export async function exportResume(resume, format, tpl) {
+  const out = await resumeApi('/export', 'POST', { resume, format, tpl });
   const bytes = Uint8Array.from(atob(out.content), c => c.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], { type: out.content_type }));
   const a = document.createElement('a'); a.href = url; a.download = out.filename; a.click();

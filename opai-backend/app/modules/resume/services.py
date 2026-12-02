@@ -7,9 +7,10 @@ import zipfile
 from pathlib import PurePath
 
 from docx import Document
-from docx.shared import Inches, Pt
 from pypdf import PdfReader
 from fastapi import HTTPException
+
+from .docx_export import build as build_docx
 
 MAX_FILE = 2 * 1024 * 1024
 MAX_TEXT = 40000
@@ -32,32 +33,11 @@ def blocks(r):
     yield 'Achievements', [(b.strip(), True) for b in r.extras.splitlines() if b.strip()]
 
 
-def export_resume(r, fmt):
+def export_resume(r, fmt, tpl=None):
     groups = [(title, [(s, b) for s, b in rows if s.strip()]) for title, rows in blocks(r)]
     if fmt == 'txt':
         return '\n\n'.join('\n'.join(([title.upper()] if title else []) + [(' - ' if b else '') + s for s, b in rows]) for title, rows in groups if rows).encode('utf-8')
-    doc = Document()
-    sec = doc.sections[0]
-    sec.top_margin = sec.bottom_margin = Inches(.65)
-    sec.left_margin = sec.right_margin = Inches(.75)
-    style = doc.styles['Normal']
-    style.font.name = 'Arial'
-    style.font.size = Pt(10)
-    style.paragraph_format.space_after = Pt(3)
-    for title, rows in groups:
-        if not rows:
-            continue
-        if title:
-            doc.add_heading(title, level=2)
-        for i, (s, bullet) in enumerate(rows):
-            # XML 1.0 cannot contain control characters; preserve ordinary unicode.
-            s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]', '', s)
-            if not title and i == 0 and r.name.strip():
-                doc.add_heading(s, 0)
-            else:
-                doc.add_paragraph(s, style='List Bullet' if bullet else 'Normal')
-    f = io.BytesIO(); doc.save(f)
-    return f.getvalue()
+    return build_docx(r, tpl)
 
 
 def extract_text(filename, encoded):

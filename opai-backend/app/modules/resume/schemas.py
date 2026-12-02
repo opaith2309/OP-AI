@@ -43,6 +43,7 @@ class Resume(Strict):
     extras: Long = ''
 
 class Template(Strict):
+    layout: Literal['classic', 'modern', 'minimal', 'elegant', 'compact'] = 'classic'
     font: Literal['sans', 'serif'] = 'sans'
     accent: str = Field('#1F2937', pattern=r'^#[0-9a-fA-F]{6}$')
 
@@ -95,3 +96,4 @@ class AIResult(Strict):
 class Export(Strict):
     resume: Resume
     format: Literal['txt','docx'] = 'docx'
+    tpl: Template = Field(default_factory=Template)

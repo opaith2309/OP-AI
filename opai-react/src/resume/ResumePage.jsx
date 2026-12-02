@@ -36,9 +36,33 @@ const I = ({ k }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 const TABS = [['models', 'Models', 'models'], ['build', 'Build', 'build'], ['analyse', 'Analyse', 'analyse'], ['improve', 'Improve', 'improve'], ['personalize', 'Personalize', 'target']];
 const ACCENTS = ['#1F2937', '#2F6FEB', '#0E9F6E', '#C2410C', '#7C3AED', '#BE123C'];
+const LAYOUTS = [['classic', 'Classic'], ['modern', 'Modern'], ['minimal', 'Minimal'], ['elegant', 'Elegant'], ['compact', 'Compact']];
+const normTpl = (t) => ({
+  layout: LAYOUTS.some(([k]) => k === t?.layout) ? t.layout : 'classic',
+  font: t?.font === 'serif' ? 'serif' : 'sans',
+  accent: /^#[0-9a-f]{6}$/i.test(t?.accent || '') ? t.accent : '#1F2937',
+});
 const SPECIAL = { aws: 'AWS', gcp: 'GCP', sql: 'SQL', nosql: 'NoSQL', css: 'CSS', html: 'HTML', rest: 'REST', api: 'API', oop: 'OOP', dbms: 'DBMS', nlp: 'NLP', llm: 'LLM', 'ci/cd': 'CI/CD', ios: 'iOS', grpc: 'gRPC', sqs: 'SQS', ui: 'UI', dynamodb: 'DynamoDB', 'c++': 'C++', 'c#': 'C#', '.net': '.NET', postgresql: 'PostgreSQL', mysql: 'MySQL', mongodb: 'MongoDB', graphql: 'GraphQL', 'node.js': 'Node.js', 'next.js': 'Next.js', javascript: 'JavaScript', typescript: 'TypeScript', pytorch: 'PyTorch', tensorflow: 'TensorFlow', 's3': 'S3', 'a/b testing': 'A/B testing', 'github actions': 'GitHub Actions', 'react native': 'React Native', swiftui: 'SwiftUI', uikit: 'UIKit', 'objective-c': 'Objective-C', websockets: 'WebSockets', 'cosmos db': 'Cosmos DB', pandas: 'pandas', numpy: 'NumPy', 'scikit-learn': 'scikit-learn', xcode: 'Xcode', figma: 'Figma', github: 'GitHub', kafka: 'Kafka', redis: 'Redis', 'c': 'C', go: 'Go' };
 const pretty = (k) => SPECIAL[k] || k.replace(/\b\w/g, (c) => c.toUpperCase());
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/* ---------- tiny page sketches for the layout picker ---------- */
+const bars = (y, n, w = 36, x = 6) => Array.from({ length: n }, (_, i) => <rect key={i} className="gr" x={x} y={y + i * 3} width={i === n - 1 ? w * 0.6 : w} height="1.3" rx=".6" />);
+function LayoutThumb({ k }) {
+  const body = {
+    classic: <><rect className="ac" x="6" y="7" width="20" height="3.4" rx="1" /><rect className="gr" x="6" y="13" width="14" height="1.5" rx=".7" /><rect className="gr" x="6" y="16.5" width="34" height="1.2" rx=".6" />
+      {[23, 38, 52].map((y) => <g key={y}><rect className="ac" x="6" y={y} width="13" height="1.7" rx=".8" /><rect className="ac" x="6" y={y + 3.2} width="36" height=".7" />{bars(y + 6, y === 52 ? 1 : 3, 36)}</g>)}</>,
+    modern: <><rect className="ac" x="1" y="1" width="46" height="4.5" rx="2" /><rect className="dk" x="6" y="10" width="22" height="4" rx="1" /><rect className="ac" x="6" y="16.5" width="14" height="1.8" rx=".8" /><rect className="gr" x="6" y="20.5" width="34" height="1.2" rx=".6" />
+      {[27, 41, 54].map((y) => <g key={y}><rect className="ac" x="6" y={y} width="4" height="1.2" rx=".6" /><rect className="dk" x="11.5" y={y - .3} width="11" height="1.8" rx=".8" /><rect className="gr" x="25" y={y + .3} width="17" height=".6" />{bars(y + 4, y === 54 ? 1 : 3, 36)}</g>)}</>,
+    minimal: <><rect className="dk" x="14" y="9" width="20" height="2.6" rx="1" /><rect className="gr" x="17" y="14" width="14" height="1.2" rx=".6" /><rect className="gr" x="10" y="17.5" width="28" height="1" rx=".5" /><rect className="ac" x="21" y="21.5" width="6" height=".9" rx=".4" />
+      {[28, 42, 54].map((y) => <g key={y}><rect className="gr" x="8" y={y} width="9" height="1.2" rx=".6" />{bars(y + 4, y === 54 ? 1 : 3, 32, 8)}</g>)}</>,
+    elegant: <><rect className="ac" x="12" y="8" width="24" height="3.6" rx="1" /><rect className="gr" x="16" y="13.5" width="16" height="1.2" rx=".6" /><rect className="ac" x="6" y="17" width="36" height=".6" /><rect className="ac" x="6" y="18.6" width="36" height=".6" />
+      {[24, 38, 52].map((y) => <g key={y}><rect className="ac" x="6" y={y + .6} width="11" height=".6" opacity=".5" /><rect className="ac" x="19.5" y={y} width="9" height="1.8" rx=".8" /><rect className="ac" x="31" y={y + .6} width="11" height=".6" opacity=".5" />{bars(y + 5, y === 52 ? 1 : 3, 36)}</g>)}</>,
+    compact: <><rect className="ac" x="6" y="6" width="18" height="3" rx="1" /><rect className="gr" x="6" y="11" width="12" height="1.2" rx=".6" /><rect className="gr" x="6" y="14" width="34" height="1" rx=".5" />
+      {[19, 31, 43, 54].map((y) => <g key={y}><rect className="ac" x="6" y={y} width="11" height="1.4" rx=".7" /><rect className="ac" x="6" y={y + 2.6} width="36" height=".6" />{Array.from({ length: y === 54 ? 2 : 3 }, (_, i) => <rect key={i} className="gr" x="6" y={y + 4.6 + i * 2.4} width={i === 2 ? 22 : 36} height="1" rx=".5" />)}</g>)}</>,
+  }[k];
+  return <svg viewBox="0 0 48 64" aria-hidden="true"><rect className="pg" x=".5" y=".5" width="47" height="63" rx="3" />{body}</svg>;
+}
 
 /* ---------- the paper (one A4 page, one column, ATS friendly) ---------- */
 function ResumePaper({ r, tpl, innerRef }) {
@@ -52,7 +76,7 @@ function ResumePaper({ r, tpl, innerRef }) {
   const Sec = ({ t, children }) => <section className="pp-sec"><h2>{t}</h2>{children}</section>;
   const Ul = ({ s }) => <ul>{lines(s).map((b, i) => <li key={i}>{b}</li>)}</ul>;
   return (
-    <div className={`rl-paper ${tpl.font}`} style={{ '--pa': tpl.accent }} ref={innerRef}>
+    <div className={`rl-paper ${tpl.font} lay-${tpl.layout || 'classic'}`} style={{ '--pa': tpl.accent }} ref={innerRef}>
       <div className="pp-in">
         {empty ? (
           <p className="pp-empty">Your resume appears here as you fill in the form.</p>
@@ -150,7 +174,7 @@ function ResumeEditor({ initial }) {
   const saved = initial.data || {};
   const [tab, setTab] = useState(TABS.some(t => t[0] === saved.tab) ? saved.tab : 'models');
   const [r, setR] = useState(saved.r || clone(EMPTY));
-  const [tpl, setTpl] = useState(saved.tpl || { font: 'sans', accent: '#1F2937' });
+  const [tpl, setTpl] = useState(() => normTpl(saved.tpl));
   const [sample, setSample] = useState(saved.sample || '');
   const [target, setTarget] = useState(saved.target || { company: '', role: 'sde', jd: '' });
   const [toast, setToast] = useState('');
@@ -218,7 +242,7 @@ function ResumeEditor({ initial }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [serialized, lastSaved, saveBusy, versionBusy]);
   const applyWorkspace = (d) => {
-    setTab(d.tab); setR(d.r); setTpl(d.tpl); setSample(d.sample); setTarget(d.target);
+    setTab(d.tab); setR(d.r); setTpl(normTpl(d.tpl)); setSample(d.sample); setTarget(d.target);
     setPasted(d.pasted); setAco(d.aco); setAjd(d.ajd); setSrc(d.src); setImode(d.imode); setIpaste(d.ipaste);
     setAiResult(null); setServerResult(null); setPick([]);
   };
@@ -294,7 +318,7 @@ function ResumeEditor({ initial }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setToast(`${m.name} model loaded. Replace the sample details with yours.`);
   };
-  const download = (format = 'txt') => runTool('export', async () => { await exportResume(r, format); setToast('Resume downloaded'); });
+  const download = (format = 'txt') => runTool('export', async () => { await exportResume(r, format, tpl); setToast('Resume downloaded'); });
   const reset = () => {
     if (confirm !== 'reset') { setConfirm('reset'); return; }
     setR(clone(EMPTY)); setSample(''); setConfirm('');
@@ -386,8 +410,11 @@ function ResumeEditor({ initial }) {
               {ACCENTS.map((a) => <button type="button" key={a} style={{ '--c': a }} className={tpl.accent === a ? 'on' : ''} onClick={() => setTpl({ ...tpl, accent: a })} aria-label={`Accent ${a}`} aria-pressed={tpl.accent === a} />)}
             </div>
             <div className="rl-seg" role="group" aria-label="Font">
-              {[['sans', 'Clean'], ['serif', 'Classic']].map(([k, l]) => <button type="button" key={k} className={tpl.font === k ? 'on' : ''} aria-pressed={tpl.font === k} onClick={() => setTpl({ ...tpl, font: k })}>{l}</button>)}
+              {[['sans', 'Sans'], ['serif', 'Serif']].map(([k, l]) => <button type="button" key={k} className={tpl.font === k ? 'on' : ''} aria-pressed={tpl.font === k} onClick={() => setTpl({ ...tpl, font: k })}>{l}</button>)}
             </div>
+          </div>
+          <div className="rl-layouts" role="group" aria-label="Layout" style={{ '--pa': tpl.accent }}>
+            {LAYOUTS.map(([k, l]) => <button type="button" key={k} className={tpl.layout === k ? 'on' : ''} aria-pressed={tpl.layout === k} onClick={() => setTpl({ ...tpl, layout: k })}><LayoutThumb k={k} /><span>{l}</span></button>)}
           </div>
           <div className="rl-sheetwrap"><ResumePaper r={r} tpl={tpl} innerRef={paperRef} /></div>
           <div className="rl-actions">

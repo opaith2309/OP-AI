@@ -207,11 +207,13 @@ export default function AttendancePage() {
                 <section className="pg-card at-over" aria-labelledby="at-over-h">
                   <h2 id="at-over-h">Overall</h2>
                   <div className={`at-big ${overall.state}`}>{overall.pct == null ? '\u2013' : `${fmt(overall.pct, 1)}%`}</div>
-                  <p className="pg-sub">{t.overall.total ? `${t.overall.p} attended out of ${t.overall.total} classes` : 'Tick your first day to see this.'}</p>
+                  <p className="pg-sub">{t.overall.total ? `${t.overall.p} attended out of ${t.overall.total} ${t.overall.total === 1 ? 'class' : 'classes'}` : 'Tick your first day to see this.'}</p>
                   <label className="at-target">Target %
                     <input className="pg-input" type="number" min="1" max="99" value={s.target} onChange={(e) => setS((p) => ({ ...p, target: e.target.value === '' ? '' : Math.min(99, Math.max(1, Number(e.target.value))) }))} onBlur={() => setS((p) => ({ ...p, target: clampTarget(p.target) }))} />
                   </label>
-                  {overall.state === 'safe' && <p className="at-msg ok">You can miss {overall.skip} more {overall.skip === 1 ? 'class' : 'classes'} and stay at {overall.target}%.</p>}
+                  {overall.state === 'safe' && (overall.skip > 0
+                    ? <p className="at-msg ok">You can miss {overall.skip} more {overall.skip === 1 ? 'class' : 'classes'} and stay at {overall.target}%.</p>
+                    : <p className="at-msg ok">You are right on the line. Missing the next class would drop you below {overall.target}%.</p>)}
                   {overall.state === 'low' && <p className="at-msg bad">Attend the next {overall.need} {overall.need === 1 ? 'class' : 'classes'} in a row to reach {overall.target}%.</p>}
                 </section>
 
@@ -223,7 +225,7 @@ export default function AttendancePage() {
                       <li key={sub.id}>
                         <div className="at-subtop"><b>{sub.name}</b><span className={`at-pct ${st.state}`}>{st.pct == null ? 'No ticks yet' : `${fmt(st.pct, 0)}%`}</span></div>
                         <div className="at-bar" aria-hidden="true"><i className={st.state} style={{ width: `${Math.min(100, st.pct || 0)}%` }} /><em style={{ left: `${st.target}%` }} /></div>
-                        <p>{tot ? `${p} of ${tot} attended. ` : ''}{st.state === 'safe' && `Can miss ${st.skip} more.`}{st.state === 'low' && `Attend the next ${st.need} in a row to reach ${st.target}%.`}</p>
+                        <p>{tot ? `${p} of ${tot} attended. ` : ''}{st.state === 'safe' && (st.skip > 0 ? `Can miss ${st.skip} more.` : `Right on the line: don't miss the next one.`)}{st.state === 'low' && `Attend the next ${st.need} in a row to reach ${st.target}%.`}</p>
                       </li>
                     ))}
                   </ul>

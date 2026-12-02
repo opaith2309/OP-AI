@@ -272,6 +272,62 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* print: only the paper, exactly A4 */
 @page{size:A4;margin:0}
+/* ---------- layout picker ---------- */
+.rl-layouts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rl-layouts button{display:grid;justify-items:center;gap:6px;padding:8px 4px 7px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--mute);font-size:11.5px;font-weight:700;transition:border-color .2s,background .2s,transform .2s}
+.rl-layouts button:hover{transform:translateY(-2px);border-color:var(--line2)}
+.rl-layouts button.on{border-color:var(--fg);background:var(--chip);color:var(--fg)}
+.rl-layouts svg{display:block;width:100%;max-width:44px;height:auto}
+.rl-layouts .pg{fill:#fff;stroke:var(--line2)}
+.rl-layouts .ac{fill:var(--pa)}.rl-layouts .gr{fill:#d3d6dd}.rl-layouts .dk{fill:#3a3f4a}
+.rl-layouts button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+/* ---------- paper designs. Classic is the base look above; each rule only changes what makes the design different. ---------- */
+/* modern: accent bar across the top, bold name, accent job title, section headings with a marker and a hairline */
+.lay-modern .pp-in::before{content:'';display:block;height:1.7cqw;margin:-5.4cqw -6cqw 4cqw;background:var(--pa)}
+.lay-modern .pp-head h1{font-size:5.4cqw;font-weight:800;letter-spacing:-.02em;color:#111}
+.rl-paper.serif.lay-modern .pp-head h1{font-size:5.6cqw;font-weight:600}
+.lay-modern .pp-title{font-weight:700;color:var(--pa)}
+.lay-modern .pp-sec{margin-top:2.6cqw}
+.lay-modern .pp-sec h2{display:flex;align-items:center;gap:1.1cqw;padding:0;border:0;color:#111;letter-spacing:.16em}
+.lay-modern .pp-sec h2::before{content:'';flex:none;width:2.6cqw;height:.6cqw;border-radius:.3cqw;background:var(--pa)}
+.lay-modern .pp-sec h2::after{content:'';flex:1;height:.12cqw;background:#e1e3e8}
+/* minimal: centred, light, quiet grey headings, one small accent dash */
+.lay-minimal .pp-in{padding:7cqw 8cqw 6cqw}
+.lay-minimal .pp-head{text-align:center}
+.lay-minimal .pp-head h1{font-size:4.2cqw;font-weight:300;letter-spacing:.04em;color:#111}
+.rl-paper.serif.lay-minimal .pp-head h1{font-size:4.6cqw;font-weight:400}
+.lay-minimal .pp-title{margin-top:.9cqw;font-size:1.4cqw;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#6b7280}
+.lay-minimal .pp-contact{margin-top:1.2cqw;color:#6b7280}
+.lay-minimal .pp-contact span+span::before{content:'  \00b7  '}
+.lay-minimal .pp-head::after{content:'';display:block;width:6cqw;height:.45cqw;margin:2.2cqw auto 0;border-radius:.3cqw;background:var(--pa)}
+.lay-minimal .pp-sec{margin-top:3.2cqw}
+.lay-minimal .pp-sec h2{padding:0;margin-bottom:1.1cqw;border:0;color:#6b7280;font-size:1.25cqw;letter-spacing:.26em}
+.lay-minimal .pp-row span{color:#6b7280}
+.lay-minimal .pp-in li::marker{color:#9ca3af}
+/* elegant: centred header, double rule, centred headings between thin lines */
+.lay-elegant .pp-head{position:relative;padding-bottom:2cqw;text-align:center;border-bottom:.3cqw solid var(--pa)}
+.lay-elegant .pp-head::after{content:'';position:absolute;left:0;right:0;bottom:-.95cqw;height:.3cqw;background:var(--pa)}
+.lay-elegant .pp-head h1{font-size:5cqw;font-weight:600;letter-spacing:.05em}
+.rl-paper.serif.lay-elegant .pp-head h1{font-size:5.4cqw;font-weight:500}
+.lay-elegant .pp-title{font-weight:500;font-style:italic;color:#444}
+.lay-elegant .pp-sec h2{display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0;border:0;letter-spacing:.22em}
+.lay-elegant .pp-sec h2::before,.lay-elegant .pp-sec h2::after{content:'';flex:1;height:.12cqw;background:var(--pa);opacity:.45}
+/* compact: denser type and spacing, to get a longer resume onto one page */
+.lay-compact .pp-in{padding:4cqw 5cqw 3.6cqw;font-size:1.5cqw;line-height:1.28}
+.rl-paper.serif.lay-compact .pp-in{font-size:1.75cqw}
+.lay-compact .pp-head h1{font-size:4cqw}
+.rl-paper.serif.lay-compact .pp-head h1{font-size:4.3cqw}
+.lay-compact .pp-title{margin-top:.3cqw;font-size:1.8cqw}
+.lay-compact .pp-contact{margin-top:.5cqw;font-size:1.4cqw}
+.rl-paper.serif.lay-compact .pp-contact{font-size:1.6cqw}
+.lay-compact .pp-sec{margin-top:1.4cqw}
+.lay-compact .pp-sec h2{margin-bottom:.6cqw;font-size:1.3cqw}
+.rl-paper.serif.lay-compact .pp-sec h2{font-size:1.45cqw}
+.lay-compact .pp-item{margin-bottom:.8cqw}
+.lay-compact .pp-in ul{margin-top:.3cqw}
+.lay-compact .pp-in li{margin-bottom:.15cqw}
+
 @media print{
   html,body{background:#fff!important}
   #root{display:none!important}

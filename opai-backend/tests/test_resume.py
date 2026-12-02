@@ -90,3 +90,43 @@ def test_checkpoint_limit_and_membership_usage(c):
     assert own['plan'] == other['plan'] == 'free'
     assert own['paid_upgrades_available'] is False
     assert own['quotas_enforced'] is False
+
+
+def test_layout_is_saved_and_validated(c):
+    d = data()
+    d['tpl'] = {'layout': 'modern', 'font': 'serif', 'accent': '#7C3AED'}
+    saved = c.put('/resume/workspace', headers=A, json={'revision': 0, 'data': d, 'checkpoint': ''})
+    assert saved.status_code == 200 and saved.json()['data']['tpl'] == {'layout': 'modern', 'font': 'serif', 'accent': '#7C3AED'}
+    assert c.get('/resume/workspace', headers=A).json()['data']['tpl']['layout'] == 'modern'
+    bad = data()
+    bad['tpl'] = {'layout': 'neon'}
+    assert c.put('/resume/workspace', headers=A, json={'revision': 1, 'data': bad, 'checkpoint': ''}).status_code == 422
+    old = data()  # a draft saved before layouts existed: no layout key at all
+    old['tpl'] = {'font': 'sans', 'accent': '#1F2937'}
+    assert c.put('/resume/workspace', headers=A, json={'revision': 1, 'data': old, 'checkpoint': ''}).json()['data']['tpl']['layout'] == 'classic'
+
+
+def test_docx_export_follows_layout_font_and_accent(c):
+    for layout in ('classic', 'modern', 'minimal', 'elegant', 'compact'):
+        res = c.post('/resume/export', headers=A, json={'resume': data()['r'], 'format': 'docx', 'tpl': {'layout': layout, 'font': 'serif', 'accent': '#2F6FEB'}})
+        assert res.status_code == 200, layout
+        raw = base64.b64decode(res.json()['content'])
+        d = Document(io.BytesIO(raw))
+        first = d.paragraphs[0]
+        assert first.runs[0].text == 'Private resume'
+        assert first.runs[0].font.name == 'Georgia'
+        assert abs(d.sections[0].page_width.mm - 210) < 0.5  # A4, like the print layout
+        assert (first.alignment == 1) == (layout in ('minimal', 'elegant'))  # 1 = centred
+        assert str(first.runs[0].font.color.rgb) == ('2F6FEB' if layout in ('classic', 'elegant', 'compact') else '111111')
+        # a Word file made from any layout can be read back by the importer
+        back = c.post('/resume/extract', headers=A, json={'filename': 'r.docx', 'content': res.json()['content']})
+        assert back.status_code == 200 and 'Private resume' in back.json()['text'] and 'Python' in back.json()['text']
+
+
+def test_export_template_validation_and_old_clients(c):
+    body = {'resume': data()['r'], 'format': 'docx'}
+    assert c.post('/resume/export', headers=A, json=body).status_code == 200  # older clients send no template
+    assert c.post('/resume/export', headers=A, json={**body, 'tpl': {'layout': 'neon'}}).status_code == 422
+    assert c.post('/resume/export', headers=A, json={**body, 'tpl': {'accent': 'red'}}).status_code == 422
+    assert c.post('/resume/export', headers=A, json={**body, 'tpl': {'accent': '#12345', 'layout': 'classic'}}).status_code == 422
+    assert c.post('/resume/export', headers=A, json={**body, 'format': 'txt', 'tpl': {'layout': 'modern'}}).status_code == 200

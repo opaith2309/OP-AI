@@ -118,7 +118,7 @@ def extract(body: s.Extract):
 
 @router.post('/export')
 def export(body: s.Export):
-    payload = services.export_resume(body.resume, body.format)
+    payload = services.export_resume(body.resume, body.format, body.tpl)
     return {'content': base64.b64encode(payload).decode('ascii'), 'filename': 'resume.' + body.format, 'content_type': 'text/plain;charset=utf-8' if body.format == 'txt' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
 
 
