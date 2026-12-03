@@ -72,3 +72,48 @@
 @keyframes kr-rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}@keyframes kr-pulse{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.kr *,.kr *::before,.kr *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .kr-library-btn{justify-content:space-between}.kr-library-btn span{font-size:11px;color:var(--mute2)}.kr-search{width:100%;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--chip);color:var(--fg);outline:none}.kr-tools{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.kr-tools button,.kr-tools label{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}.kr-tools input{accent-color:var(--fg)}.kr-sources{margin:12px 0 4px;padding:10px;border:1px solid var(--line2);border-radius:14px;display:grid;gap:6px;font-size:12px}.kr-sources>span{color:var(--mute2);text-transform:uppercase;letter-spacing:.08em;font-size:10px}.kr-sources details{padding:7px 9px;background:var(--chip);border-radius:8px}.kr-sources summary{cursor:pointer;overflow-wrap:anywhere}.kr-sources p{margin:8px 0 2px;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.kr-modal-bg{position:fixed;inset:0;background:#0008;z-index:100;display:grid;place-items:center;padding:16px;backdrop-filter:blur(8px)}.kr-library{width:min(580px,100%);max-height:88vh;overflow:auto;padding:24px;border-radius:24px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);display:grid;gap:12px;animation:kr-rise .35s both}.kr-library header{display:flex;justify-content:space-between;align-items:center}.kr-library h2,.kr-library h3,.kr-library p{margin:0}.kr-library h2{font-size:26px}.kr-library small{color:var(--mute2);font-size:11px;display:block}.kr-library p{font-size:13px;color:var(--mute);line-height:1.6}.kr-library header button,.kr-source-row button{border:1px solid var(--line2);background:var(--chip);color:var(--fg);padding:8px 12px;border-radius:10px;cursor:pointer}.kr-library textarea{min-height:80px;padding:10px;border:1px solid var(--line2);border-radius:12px;background:var(--chip);color:var(--fg);resize:vertical}.kr-upload{padding:12px;border-radius:12px;border:1px dashed var(--line2);background:var(--chip);color:var(--fg);cursor:pointer;transition:transform .2s}.kr-upload:not(:disabled):hover{transform:translateY(-2px)}.kr-upload:disabled{opacity:.45;cursor:default}.kr-source-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px}.kr-source-row strong{font-size:13px;overflow-wrap:anywhere}.kr-source-row div{min-width:0}.kr-library .kr-fine{font-size:11px}@media(prefers-reduced-motion:reduce){.kr-library,.kr-upload{animation:none!important;transition:none!important}}
+
+/* ===== KARNA chat: glass cards, big emblem, living background ===== */
+.kr-bg{background:radial-gradient(65% 80% at 14% 48%,rgba(110,48,26,.55),transparent 68%),radial-gradient(58% 76% at 88% 46%,rgba(44,40,74,.55),transparent 66%),#18110E}
+html[data-theme=light] .kr-bg{background:radial-gradient(65% 80% at 14% 48%,rgba(243,198,152,.72),transparent 68%),radial-gradient(58% 76% at 88% 46%,rgba(218,214,240,.68),transparent 66%),#FAF6F0}
+.kr-side{background:color-mix(in srgb,var(--panel) 62%,transparent);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.kr-chat.on{background:color-mix(in srgb,var(--panel) 85%,transparent);box-shadow:0 1px 0 var(--line)}
+
+/* empty state: emblem + wordmark above the heading */
+.kr-hero-brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;color:var(--mute);animation:kr-rise .6s cubic-bezier(.16,1,.3,1) both}
+.kr-hero-brand img{width:34px;height:auto;display:block;filter:drop-shadow(0 5px 12px rgba(0,0,0,.3))}
+.kr-hero-brand .wordmark{display:block}
+
+/* your message: dark pill */
+.kr-msg.me .b{background:var(--btn);color:var(--btnfg);border-radius:20px 20px 6px 20px;padding:12px 20px;box-shadow:0 10px 26px -16px var(--shadow)}
+
+/* KARNA's reply: big emblem tile + glass card */
+.kr-msg.ai{gap:14px}
+.kr-av{width:48px;height:48px;border-radius:15px;margin-top:0;display:grid;place-items:center;
+  background:linear-gradient(150deg,#FBF6EC,#E9DDC8);box-shadow:0 12px 26px -12px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.6);animation:kr-pop .6s cubic-bezier(.34,1.56,.64,1) backwards}
+.kr-av img{width:34px;height:auto;border-radius:0;object-fit:contain}
+@keyframes kr-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}}
+.kr-av-generating{animation:kr-glow 1.8s ease-in-out infinite}
+.kr-av-generating::after{display:none}
+@keyframes kr-glow{0%,100%{box-shadow:0 12px 26px -12px var(--shadow),0 0 0 0 rgba(232,170,70,.0)}50%{box-shadow:0 12px 26px -12px var(--shadow),0 0 0 6px rgba(232,170,70,.28)}}
+.kr-msg.ai .b{padding:16px 22px 18px;border-radius:22px 22px 22px 8px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 74%,transparent);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 20px 44px -28px var(--shadow)}
+.kr-msg.ai .b::before{content:'KARNA';display:block;margin-bottom:10px;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.04em}
+.kr-msg.ai .b strong{font-weight:700}
+.kr-msg.ai .kr-acts{padding-left:6px}
+
+/* composer: glass box, chips underneath */
+.kr-box{background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.kr-tools{margin:12px auto 0;justify-content:center}
+.kr-tools button,.kr-tools label{background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .2s,border-color .2s,background .2s}
+.kr-tools button:hover,.kr-tools label:hover{transform:translateY(-2px);border-color:var(--line2)}
+.kr-sug button{background:color-mix(in srgb,var(--panel) 60%,transparent);backdrop-filter:blur(10px)}
+
+@media(max-width:520px){
+  .kr-msg.ai{gap:10px}
+  .kr-av{width:38px;height:38px;border-radius:12px}
+  .kr-av img{width:27px}
+  .kr-msg.ai .b{padding:13px 16px 15px}
+}
+@media(prefers-reduced-motion:reduce){.kr-av,.kr-av-generating,.kr-hero-brand{animation:none!important}}

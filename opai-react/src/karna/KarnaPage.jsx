@@ -4,6 +4,8 @@ import './karna.css';
 import Markdown from './Markdown.jsx';
 import SecondBrain, { localDate } from './SecondBrain.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import Wordmark from '../components/Wordmark.jsx';
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { api } from '../lib/api.js';
 import { stream } from '../lib/stream.js';
 import { initTheme } from '../lib/theme.js';
@@ -126,7 +128,7 @@ export default function KarnaPage() {
 
   return (
     <div className="pg-page" style={{ overflow: 'hidden' }}>
-      <div className="pg-bg" aria-hidden="true"><i /><i /><i /></div>
+      <div className="pg-bg kr-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="kr">
         <div className={`kr-scrim${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
         <aside className={`kr-side${open ? ' open' : ''}`} aria-label="Chats">
@@ -156,6 +158,7 @@ export default function KarnaPage() {
             <div className="kr-col">
               {!chat && !showTyping ? (
                 <div className="kr-empty">
+                  <span className="kr-hero-brand" role="img" aria-label="OPAI"><img src="/assets/opai-emblem.png" alt="" width="34" height="31" decoding="async" /><Wordmark height={14} /></span>
                   <h2>What can I help with?</h2>
                   <p>Your AI study and career companion. Ask a question, explore an idea, or plan your next move.</p>
                   <div className="kr-sug">{SUGGEST.map((s) => <button key={s} type="button" onClick={() => send(s)}>{s}</button>)}</div>
@@ -164,7 +167,7 @@ export default function KarnaPage() {
                 <>
                   {msgs.map((m, i) => (
                     <div key={m.id} className={`kr-msg ${m.r}`}>
-                      {m.r === 'ai' && <span className="kr-av"><img src="/assets/opai-logo-96.png" alt="OPAI" width="28" height="28" /></span>}
+                      {m.r === 'ai' && <span className="kr-av"><img src="/assets/opai-emblem.png" alt="OPAI" width="34" height="31" decoding="async" /></span>}
                       <div className="b-wrap" style={{ flex: m.r === 'ai' ? 1 : undefined, minWidth: 0 }}>
                         <div className="b">{m.r === 'ai' ? <Markdown t={m.t} /> : m.t}</div>
                         {m.r === 'ai' && m.sources?.length > 0 && <div className="kr-sources"><span>Retrieved sources</span>{m.sources.map(s=><details key={s.label}><summary>[{s.label}] {s.title}{s.page ? ` · p. ${s.page}` : s.kind === 'memory' ? ' · past chat' : ''}</summary><p>{s.excerpt}</p></details>)}</div>}
@@ -180,7 +183,7 @@ export default function KarnaPage() {
                   {showTyping && <div className="kr-msg me"><div className="b-wrap"><div className="b">{typing.question}</div></div></div>}
                   {showTyping && (
                     <div className="kr-msg ai">
-                      <span className="kr-av kr-av-generating"><img src="/assets/opai-logo-96.png" alt="OPAI" width="28" height="28" /></span>
+                      <span className="kr-av kr-av-generating"><img src="/assets/opai-emblem.png" alt="OPAI" width="34" height="31" decoding="async" /></span>
                       <div className="b kr-cur">{typing.full ? <Markdown t={typing.full} /> : <span className="kr-thinking"><i/><i/><i/> Thinking</span>}</div>
                     </div>
                   )}
@@ -191,12 +194,12 @@ export default function KarnaPage() {
 
           <div className="kr-comp">
             {error && <div className="kr-error" role="alert">{error} <button type="button" onClick={() => setError('')}>Dismiss</button></div>}
-            <div className="kr-tools"><button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label><button type="button" className={context.length?"sb-active":""} onClick={()=>setBrainOpen(true)}>Second Brain{context.length?` · ${context.length} selected`:""}</button>{context.length>0&&<button type="button" onClick={()=>setContext([])} aria-label="Turn off Second Brain">× Context</button>}</div>
             <div className="kr-box">
               <textarea ref={ta} rows={1} value={text} placeholder="Message KARNA" aria-label="Message KARNA"
                 onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
               {typing ? <button type="button" className="kr-send" aria-label="Stop reply" onClick={() => active.current?.abort()}><Ic d="M7 7h10v10H7z" /></button> : <button type="button" className="kr-send" aria-label="Send" onClick={() => send()} disabled={!text.trim() || loading}><Ic d="M12 19V5M5 12l7-7 7 7" /></button>}
             </div>
+            <div className="kr-tools"><button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label><button type="button" className={context.length?"sb-active":""} onClick={()=>setBrainOpen(true)}>Second Brain{context.length?` · ${context.length} selected`:""}</button>{context.length>0&&<button type="button" onClick={()=>setContext([])} aria-label="Turn off Second Brain">× Context</button>}</div>
             <p className="kr-fine">Private account history · Relevant excerpts are sent to Groq. Verify important information.</p>
           </div>
         </section>

@@ -2,6 +2,7 @@ import './menu.css';
 import Wordmark from '../components/Wordmark.jsx';
 import './menuTheme.css';
 import MenuNav from './MenuNav.jsx';
+import ShaderBg from './ShaderBg.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { initTheme } from '../lib/theme.js';
 
@@ -19,28 +20,18 @@ function greeting() {
 }
 
 export default function MenuPage() {
-  /* The soft light on the background follows the cursor. */
-  const follow = (e) => {
-    const s = e.currentTarget.style;
-    s.setProperty('--px', `${e.clientX}px`);
-    s.setProperty('--py', `${e.clientY}px`);
-  };
-
   return (
-    <div className="menu-page" onPointerMove={follow}>
+    <div className="menu-page">
       <div className="menu-bg" aria-hidden="true">
-        <i /><i /><i />
-        <div className="follow" />
-        <div className="grain" />
-        <div className="vignette" />
+        <ShaderBg />
       </div>
 
       <ThemeToggle className="menu-theme" />
 
       <header className="menu-head">
-        <span className="menu-brand" role="img" aria-label="OPAI"><img src="/assets/opai-logo-96.png" alt="" width="26" height="26" /><Wordmark height={16} /></span>
-        <h1>{greeting()}. <em>Where to?</em></h1>
-        <p>Pick a space, or ask KARNA and approve anything important.</p>
+        <span className="menu-brand" role="img" aria-label="OPAI"><img src="/assets/opai-emblem.png" alt="" width="40" height="36" decoding="async" /><Wordmark height={16} /></span>
+        <h1>{greeting()}. <em>One step is enough.</em></h1>
+        <p>Not sure what&rsquo;s next? Pick one space below. You don&rsquo;t have to figure it all out alone.</p>
       </header>
 
       <MenuNav
