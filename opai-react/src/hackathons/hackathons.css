@@ -1,0 +1,57 @@
+  /* Hackathons polish layer: paste at the END of the existing stylesheet. */
+/* hackathon code for opai product 
+/* ---------- colour tokens ---------- */
+:root{--c-hackathon:#FF9F5A;--c-icpc:#6EA8FF;--c-contest:#C58BFF;--c-teal:#3DD6C6;--c-pink:#FF7AA8;
+  --b1:rgba(255,150,80,.26);--b2:rgba(70,140,255,.22);--b3:rgba(210,100,255,.2);
+  --grad:linear-gradient(100deg,#FFB36B,#FF7AA8 50%,#B892FF);--on-grad:#1A1220}
+html[data-theme=light]{--c-hackathon:#B8400A;--c-icpc:#2453D6;--c-contest:#7A2FE0;--c-teal:#0F766E;--c-pink:#BE185D;
+  --b1:rgba(255,170,90,.5);--b2:rgba(100,160,255,.34);--b3:rgba(215,130,255,.3);
+  --grad:linear-gradient(100deg,#B8400A,#BE185D 50%,#6D28D9);--on-grad:#fff}
+
+/* ---------- fixes ---------- */
+/* overflow-x:hidden turns the page into a scroll container and breaks the sticky bar */
+.hk-page{overflow-x:clip}
+.hk-bar{top:calc(8px + env(safe-area-inset-top,0px))}
+/* collapsed details should not be reachable with the keyboard */
+.hk-more>div{min-height:0;visibility:hidden;transition:visibility .4s}
+.hk-more.open>div{visibility:visible}
+/* flash on an overlay, so the card does not replay its entrance afterwards */
+.hk-card.flash{animation:hk-rise .7s calc(var(--i)*50ms + 60ms) cubic-bezier(.16,1,.3,1) backwards}
+.hk-card.flash::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;animation:hk-ring 1.9s ease-out forwards}
+@keyframes hk-ring{0%,60%{box-shadow:inset 0 0 0 2px var(--c,var(--fg))}100%{box-shadow:inset 0 0 0 2px transparent}}
+/* cards jumped to from the calendar should clear the sticky bar */
+.hk-card{scroll-margin-top:96px}
+
+/* ---------- hero ---------- */
+.hk-kicker{color:var(--c-hackathon)}
+.hk-cd{border-top:3px solid var(--c-hackathon)}
+.hk-cd:nth-child(2){border-top-color:var(--c-pink)}
+.hk-cd:nth-child(3){border-top-color:var(--c-contest)}
+.hk-cd:nth-child(4){border-top-color:var(--c-icpc)}
+
+/* ---------- timeline ---------- */
+.tl-d.has i{background:linear-gradient(180deg,var(--c-pink),var(--c-hackathon))}
+.tl-d.on i{background:var(--grad)}
+.tl-d.td span{color:var(--c-teal)}
+
+/* ---------- controls ---------- */
+.hk-search:focus-within{border-color:var(--c-icpc);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-icpc) 25%,transparent)}
+.hk-seg button.on,.cal-day.sel{background:var(--grad);color:var(--on-grad);border-color:transparent}
+.hk-open{background:var(--grad);color:var(--on-grad)}
+.hk-open:hover{filter:brightness(1.07);box-shadow:0 12px 24px -10px var(--c-pink)}
+.hk-tag{border-color:var(--c-teal)}
+
+/* ---------- cards: each event type carries its own colour ---------- */
+.hk-card{background:linear-gradient(165deg,color-mix(in srgb,var(--c,var(--c-hackathon)) 13%,transparent),var(--gb) 55%)}
+.hk-card:hover{border-color:color-mix(in srgb,var(--c,var(--c-hackathon)) 60%,transparent);
+  box-shadow:0 1px 0 var(--hi) inset,0 26px 40px -22px var(--c,var(--c-hackathon))}
+.hk-type{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.hk-facts>div{background:color-mix(in srgb,var(--c,var(--c-hackathon)) 9%,transparent)}
+.hk-card h3{text-wrap:balance}
+
+/* ---------- calendar ---------- */
+.cal-head h2 span{color:var(--c-hackathon)}
+.cal-day.today{border-color:var(--c-teal)}
+.cal-item{border-left:3px solid var(--c)}
+
+@media (prefers-reduced-motion:reduce){.hk-card.flash{animation:none!important}.hk-more>div{transition:none}}
