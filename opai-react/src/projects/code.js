@@ -1,14 +1,12 @@
 /* Prompt builder for the Projects page. Pure functions, no UI. */
-/*https://chatgpt.com/
-
+// i think the code works
 
 export const TOOLS = {
-  Perplexity AI: { name: `Perplexity AI`, url: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}` },
-
-
   claude: { name: 'Claude', url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
   chatgpt: { name: 'ChatGPT', url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+  /* Gemini has no prefill parameter, so the UI should copy the prompt first. */
   gemini: { name: 'Gemini', url: () => 'https://gemini.google.com/app' },
+  perplexity: { name: 'Perplexity AI', url: (q) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
 };
 
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
@@ -30,27 +28,36 @@ const FEEDS = { db: ['plan'], backend: ['plan', 'db'], rag: ['plan', 'db', 'back
 
 export const STARTERS = [
   { name: 'Campus Lost and Found', idea: 'A web app where students post lost or found items with photos, and get matched by category, place and date.', on: { db: ['PostgreSQL'], backend: ['FastAPI (Python)'], frontend: ['React + Vite', 'Tailwind CSS'], deploy: ['Vercel', 'Render'] } },
-  { name: 'Study Buddy over my notes', idea: 'Upload lecture PDFs and ask questions. The answers come only from my notes, with page citations.', on: { db: ['pgvector'], backend: ['FastAPI (Python)'], rag: ['LangChain', 'Claude API'], frontend: ['Next.js'], deploy: ['Vercel', 'Railway'] } },
+  { name: 'Study Buddy over my notes', idea: 'Upload lecture PDFs and ask questions. The answers come only from my notes, with page citations.', on: { db: ['PostgreSQL'], backend: ['FastAPI (Python)'], rag: ['LangChain', 'pgvector', 'Claude API'], frontend: ['Next.js'], deploy: ['Vercel', 'Railway'] } },
   { name: 'Hostel Expense Splitter', idea: 'Roommates add shared expenses and the app shows who owes whom, with simple settle-up.', on: { db: ['Firebase Firestore'], backend: ['Firebase Functions'], frontend: ['React Native'], deploy: ['Firebase Hosting'] } },
   { name: 'Placement Tracker', idea: 'Track company applications, rounds, deadlines and notes in one dashboard with reminders.', on: { db: ['MongoDB'], backend: ['Node.js + Express'], frontend: ['React + Vite'], deploy: ['Vercel', 'Render'] } },
   { name: 'Resume and JD Matcher', idea: 'Paste a resume and a job description. Get a match score, missing skills and rewrite suggestions.', on: { db: ['PostgreSQL'], backend: ['FastAPI (Python)'], rag: ['OpenAI API'], frontend: ['Next.js'], deploy: ['Vercel'] } },
 ];
 
-export const newProject = (o = {}) => ({
-  id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-  name: '', idea: '', level: 'Intermediate', goal: 'Resume project', time: '2 weeks', tool: 'claude', repo: '', extra: '',
-  layers: { db: { on: true, picks: [], custom: '' }, backend: { on: true, picks: [], custom: '' }, rag: { on: false, picks: [], custom: '' }, frontend: { on: true, picks: [], custom: '' }, deploy: { on: true, picks: [], custom: '' } },
-  out: {}, done: {},
-  ...o,
-});
+const defaultLayers = () => Object.fromEntries(
+  STEPS.filter((s) => !s.always).map((s) => [s.id, { on: s.id !== 'rag', picks: [], custom: '' }]),
+);
 
-export const stackOf = (p, id) => {
-  const l = p.layers[id];
-  if (!l || !l.on) return [];
-  return [...l.picks, ...l.custom.split(',').map((s) => s.trim()).filter(Boolean)];
+export const newProject = (o = {}) => {
+  const layers = defaultLayers();
+  for (const [id, value] of Object.entries(o.layers || {})) layers[id] = { ...layers[id], ...value };
+  return {
+    id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+    name: '', idea: '', level: 'Intermediate', goal: 'Resume project', time: '2 weeks', tool: 'claude', repo: '', extra: '',
+    out: {}, done: {},
+    ...o,
+    layers,
+  };
 };
 
-const stackLine = (p) => STEPS.filter((s) => !s.always && p.layers[s.id]?.on).map((s) => {
+export const stackOf = (p, id) => {
+  const l = p.layers?.[id];
+  if (!l?.on) return [];
+  const custom = (l.custom || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return [...new Set([...(l.picks || []), ...custom])];
+};
+
+const stackLine = (p) => STEPS.filter((s) => !s.always && p.layers?.[s.id]?.on).map((s) => {
   const st = stackOf(p, s.id);
   return `- ${s.label}: ${st.length ? st.join(', ') : 'suggest the best fit for my level and goal, and say why'}`;
 }).join('\n');
@@ -99,7 +106,7 @@ const TASK = {
     'Build the frontend for the MVP.',
     '1. Pages, routes and components, with a short note on what each one does.',
     '2. State management and the data flow.',
-    '3. A small API client that matches the contract below exactly.',
+    '3. A small API client that matches the API contract exactly. If I have not shared a contract, propose one first.',
     '4. Loading, empty and error states for every screen.',
     '5. Responsive layout for mobile and desktop, and basic accessibility (labels, focus, contrast).',
     '6. Working code for the main screens, file by file.',
@@ -125,35 +132,41 @@ const ROLE = {
   deploy: 'DevOps engineer',
 };
 
-export function buildPrompt(step, p, tool) {
+export function buildPrompt(step, p, tool = p.tool) {
   const s = STEPS.find((x) => x.id === step);
+  if (!s) throw new Error(`Unknown step: ${step}`);
+  const level = p.level || 'Intermediate';
   const ctx = [
     `Project: ${p.name || '(not named yet)'}`,
     `Idea: ${p.idea || '(not written yet. Help me shape it.)'}`,
-    `My level: ${p.level}. Goal: ${p.goal}. Time I have: ${p.time}.`,
+    `My level: ${level}. Goal: ${p.goal || 'Resume project'}. Time I have: ${p.time || '2 weeks'}.`,
     p.repo ? `Existing repo: ${p.repo} (ask me to paste the files you need)` : '',
     'Chosen stack:',
     stackLine(p),
     p.extra ? `Extra notes: ${p.extra}` : '',
   ].filter(Boolean).join('\n');
-  const prev = (FEEDS[step] || []).filter((k) => (p.out[k] || '').trim()).map((k) => [STEPS.find((x) => x.id === k).label, p.out[k].trim()]);
+  /* Skip saved output from layers that are now switched off. */
+  const prev = (FEEDS[step] || [])
+    .filter((k) => (k === 'plan' || p.layers?.[k]?.on) && p.out?.[k]?.trim())
+    .map((k) => [STEPS.find((x) => x.id === k).label, p.out[k].trim()]);
   const mine = stackOf(p, step);
-  const task = TASK[step];
   const rules = [
-    `Teach me as you go: explain each decision in one or two lines, because I am at ${p.level.toLowerCase()} level.`,
+    `Teach me as you go: explain each decision in one or two lines, because I am at ${level.toLowerCase()} level.`,
     'Give complete, working code. No placeholders like "add logic here".',
     'Keep it MVP-sized. Say what you left out and why.',
     'If something is unclear, ask first instead of guessing.',
   ];
   const focus = s.always ? '' : mine.length ? `Use for this part: ${mine.join(', ')}.` : 'No tool chosen for this part: pick the best fit and explain why.';
+  const task = [focus, ...TASK[step]].filter(Boolean).join('\n');
   const format = 'Use clear headings and numbered steps. Put code in fenced code blocks, with the file path above each block.';
 
   if (tool === 'claude') {
+    const tag = (l) => `${l.toLowerCase().replace(/[^a-z]+/g, '_')}_output`;
     return [
       `<role>You are a ${ROLE[step]}.</role>`,
       `<project>\n${ctx}\n</project>`,
-      ...prev.map(([l, t]) => `<${l.toLowerCase().replace(/[^a-z]+/g, '_')}_output>\n${t}\n</${l.toLowerCase().replace(/[^a-z]+/g, '_')}_output>`),
-      `<task>\n${[focus, ...task].filter(Boolean).join('\n')}\n</task>`,
+      ...prev.map(([l, t]) => `<${tag(l)}>\n${t}\n</${tag(l)}>`),
+      `<task>\n${task}\n</task>`,
       `<rules>\n${rules.map((r) => `- ${r}`).join('\n')}\n</rules>`,
       `<output_format>\n${format}\n</output_format>`,
     ].join('\n\n');
@@ -163,16 +176,17 @@ export function buildPrompt(step, p, tool) {
       `# Role\nYou are a ${ROLE[step]}.`,
       `## Project context\n${ctx}`,
       ...prev.map(([l, t]) => `## Output from the ${l} step\n${t}`),
-      `## Task\n${[focus, ...task].filter(Boolean).join('\n')}`,
+      `## Task\n${task}`,
       `## Rules\n${rules.map((r) => `- ${r}`).join('\n')}`,
       `## Output format\n${format}`,
     ].join('\n\n');
   }
+  /* Gemini, Perplexity and any other tool. */
   return [
     `Persona: You are a ${ROLE[step]}.`,
     `Context:\n${ctx}`,
     ...prev.map(([l, t]) => `Earlier output (${l} step):\n${t}`),
-    `Task:\n${[focus, ...task].filter(Boolean).join('\n')}`,
+    `Task:\n${task}`,
     `Constraints:\n${rules.map((r) => `* ${r}`).join('\n')}`,
     `Format:\n${format}`,
   ].join('\n\n');
