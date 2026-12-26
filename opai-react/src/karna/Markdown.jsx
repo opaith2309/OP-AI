@@ -1,9 +1,20 @@
+import { externalLink, splitLinks } from './smartLinks.js';
 import { sourceUrl } from './webSearch.js';
 import { createContext, useContext, memo, useMemo, useState } from 'react';
 import { LINKS, parseMarkdown } from './markdown.js';
 import './markdown.css';
 
 const Sources = createContext([]);
+
+const Streaming = createContext(false);
+
+function External({ link, label }) {
+  if (useContext(Streaming)) return <span>{label || link.href}</span>;
+  return <a className="md-external" href={link.href} title={link.href}
+    target="_blank" rel="noopener noreferrer">
+    <span>{label || link.action}</span> <small>{link.host} ↗</small>
+  </a>;
+}
 
 function Citation({ label }) {
   const source = useContext(Sources).find(item => item.label === label);
@@ -14,7 +25,7 @@ function Citation({ label }) {
 
 /* Inline: `code`, **bold**, *italic*, [text](/internal-page), <br>. Only closed pairs match, so half-streamed
    text shows as plain characters until its closing mark arrives. Anything else is rendered as TEXT by React. */
-const TOKEN = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\s][^*\n]*\*|\[S\d+\]|<br\s*\/?>)/i;
+const TOKEN = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|\[[^\]\n]+\]\((?:[^()\s]|\([^()\s]*\))+\)|\*[^*\s][^*\n]*\*|\[S\d+\]|<br\s*\/?>)/i;
 
 function inline(s, k = '') {
   return s.split(TOKEN).map((p, i) => {
@@ -25,11 +36,14 @@ function inline(s, k = '') {
     if (/^<br\s*\/?>$/i.test(p)) return <br key={key} />;
     if (p.length > 2 && p.startsWith('`') && p.endsWith('`')) return <code key={key}>{p.slice(1, -1)}</code>;
     if ((m = p.match(/^\*\*([^*\n]+?)\*\*$/))) return <strong key={key}>{inline(m[1], `${key}.`)}</strong>;
-    if ((m = p.match(/^\[([^\]\n]+)\]\(([^)\s]+)\)$/))) {
+    if ((m = p.match(/^\[([^\]\n]+)\]\((\S+)\)$/))) {
+      const link = externalLink(m[2]);
+      if (link) return <External key={key} link={link} label={m[1]} />;
       return LINKS.has(m[2]) ? <a key={key} href={m[2]}>{m[1]}</a> : <span key={key}>{m[1]}</span>;
     }
     if ((m = p.match(/^\*([^*\s][^*\n]*)\*$/))) return <em key={key}>{inline(m[1], `${key}.`)}</em>;
-    return p;
+    return splitLinks(p).map((part, index) => typeof part === 'string'
+      ? part : <External key={key + '-' + index} link={part} />);
   });
 }
 
@@ -84,9 +98,9 @@ function Block({ b }) {
   }
 }
 
-function Markdown({ t, sources = [] }) {
+function Markdown({ t, sources = [], streaming = false }) {
   const blocks = useMemo(() => parseMarkdown(t), [t]);
-  return <Sources.Provider value={sources}><div className="md">{blocks.map((b, i) => <Block key={i} b={b} />)}</div></Sources.Provider>;
+  return <Streaming.Provider value={streaming}><Sources.Provider value={sources}><div className="md">{blocks.map((b, i) => <Block key={i} b={b} />)}</div></Sources.Provider></Streaming.Provider>;
 }
 
 export default memo(Markdown);

@@ -2,7 +2,7 @@
    the component builds React elements from the result, so model text can never inject markup.
    It is also safe on HALF-FINISHED text, because replies are rendered while they stream. */
 
-/* Same allow-list the old renderer used: only app-internal pages are ever clickable. */
+/* Internal destinations. External HTTPS links are handled separately by smartLinks.js. */
 export const LINKS = new Set(['/today', '/academics', '/programs', '/hackathons', '/resume', '/iit-mail', '/menu']);
 
 const FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;

@@ -84,3 +84,38 @@ def test_recall_keeps_recent_turns_and_matches_in_order():
     rows[29].content = 'optics lab'
     assert intel.recall(rows, 'optics lab') == rows[:20] + rows[24:26] + rows[28:]
     assert intel.recall(rows, 'math') == rows[:20]
+
+
+def test_disabled_search_can_answer_without_live_sources(c, monkeypatch):
+    monkeypatch.setattr(get_settings(), 'membership_enabled', True)
+    monkeypatch.setattr(get_settings(), 'brave_search_api_key', '')
+    prompt, done = ask(c, monkeypatch, web_query='math videos', allow_search_fallback=True)
+    assert 'Web lookup failed' in prompt[0]['content']
+    reply = done['messages'][-1]
+    assert reply['sources'] == []
+    assert 'No live web results' in reply['content'] and reply['content'].endswith('Sample')
+    assert c.get('/membership/usage', headers=A).json()['usage']['ai_day'] == 1
+    path = '/karna/conversations/' + done['conversation_id'] + '/messages'
+    assert c.get(path, headers=A).json()[-1]['content'] == reply['content']
+
+
+def test_failed_fallback_never_saves_notice_as_answer(c, monkeypatch):
+    monkeypatch.setattr(get_settings(), 'membership_enabled', True)
+    monkeypatch.setattr(get_settings(), 'brave_search_api_key', '')
+    monkeypatch.setattr(llm, 'stream', lambda prompt: iter([' ', '']))
+    result = c.post(PATH, headers=A, json={'content':'hi', 'web_query':'abc', 'allow_search_fallback':True})
+    assert '"type": "error"' in result.text
+    assert c.get('/karna/conversations', headers=A).json() == []
+    assert c.get('/membership/usage', headers=A).json()['usage']['ai_day'] == 0
+
+
+def test_no_results_fallback_on_existing_chat(c, monkeypatch):
+    monkeypatch.setattr(get_settings(), 'brave_search_api_key', 'test')
+    monkeypatch.setattr(intel.httpx, 'get', lambda url, **kw: httpx.Response(
+        200, request=httpx.Request('GET', url), json={'web':{'results':[]}}))
+    monkeypatch.setattr(llm, 'complete', lambda prompt: 'Try these search terms.')
+    cid = c.post('/karna/conversations', headers=A).json()['id']
+    response = c.post(f'/karna/conversations/{cid}/messages', headers=A, json={
+        'content':'help', 'web_query':'topic', 'allow_search_fallback':True})
+    assert response.status_code == 201
+    assert 'No live web results' in response.json()[-1]['content']
