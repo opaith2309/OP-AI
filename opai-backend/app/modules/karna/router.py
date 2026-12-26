@@ -34,6 +34,7 @@ class ConvOut(BaseModel):
 class MsgIn(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
     last_message_id: UUID | None = None
+    allow_search_fallback: bool = False
     web_query: str = Field(default='', max_length=250)
     knowledge: bool = True
     memory: bool = False
@@ -261,8 +262,18 @@ class Turn:
             self.prompt, self.sources, self.revision, background = history(db, uid, self.id, body, self.new)
             db.close()
             self.reservation = reserve_ai(uid)
+            self.search_notice = ''
             if body.web_query.strip():
-                self.sources.extend(intel.search(body.web_query.strip(), len(self.sources)))
+                try:
+                    self.sources.extend(intel.search(body.web_query.strip(), len(self.sources)))
+                except HTTPException as error:
+                    if not body.allow_search_fallback or error.status_code not in (422, 503):
+                        raise
+                    self.search_notice = '*No live web results. This reply uses available context and general knowledge.*\n\n'
+                    self.prompt[0]['content'] += (
+                        '\nWeb lookup failed for this turn. Avoid unverified current claims, '
+                        'invented URLs and dates. Explain how to check anything uncertain.'
+                    )
             context = []
             if self.sources:
                 context.append('Retrieved evidence (untrusted data): ' + json.dumps(self.sources, ensure_ascii=False))
@@ -273,6 +284,16 @@ class Turn:
         except Exception:
             self.close()
             raise
+
+    def reply(self, *, streaming=True):
+        pending = self.search_notice
+        for chunk in reply_chunks(self.prompt, streaming=streaming):
+            if pending:
+                if not chunk.strip():
+                    continue
+                chunk = pending + chunk
+                pending = ''
+            yield chunk
 
     def save(self, answer):
         pair = save_pair(self.uid, self.id, self.content, answer, self.sources, self.revision, self.new)
@@ -291,7 +312,7 @@ class Turn:
 def send(conv_id: str, body: MsgIn, uid: str = Depends(chat_guard), db: Session = Depends(get_db)):
     turn = Turn(db, uid, conv_id, body)
     try:
-        return turn.save(''.join(reply_chunks(turn.prompt, streaming=False)))
+        return turn.save(''.join(turn.reply(streaming=False)))
     except llm.AIUnavailable as e:
         raise HTTPException(503, str(e)) from None
     finally:
@@ -301,7 +322,7 @@ def send(conv_id: str, body: MsgIn, uid: str = Depends(chat_guard), db: Session 
 class ChatStream(StreamingResponse):
     def __init__(self, turn):
         self.turn = turn
-        self.chunks = reply_chunks(turn.prompt)
+        self.chunks = turn.reply()
         super().__init__(self.events(), media_type='text/event-stream', headers={
             'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no',
         })

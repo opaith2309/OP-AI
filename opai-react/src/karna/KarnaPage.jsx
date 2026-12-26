@@ -120,6 +120,7 @@ export default function KarnaPage() {
       const path = id ? `/karna/conversations/${id}/stream` : '/karna/conversations/stream';
       const result = await stream(path, {
         content: v, web_query: q == null && webQuery ? webQuery : undefined, knowledge, memory, workspace_context: context, local_date: localDate(),
+        allow_search_fallback: Boolean(q == null && webQuery),
         last_message_id: msgs.at(-1)?.id ?? null,
       }, chunk => {
         setTyping(p => p ? { ...p, full: p.full + chunk, shown: p.shown + chunk.length } : p);
@@ -241,7 +242,7 @@ export default function KarnaPage() {
                   {showTyping && (
                     <div className="kr-msg ai">
                       <span className="kr-av kr-av-generating"><img src="/assets/opai-emblem.png" alt="OPAI" width="34" height="31" decoding="async" /></span>
-                      <div className="b kr-cur">{typing.full ? <Markdown t={typing.full} /> : <span className="kr-thinking"><i/><i/><i/> Thinking</span>}</div>
+                      <div className="b kr-cur">{typing.full ? <Markdown t={typing.full} streaming /> : <span className="kr-thinking"><i/><i/><i/> Thinking</span>}</div>
                     </div>
                   )}
                 </>
@@ -259,11 +260,12 @@ export default function KarnaPage() {
               {search === true ? <span role="status">
                 {webQuery === null ? 'Switch off Auto and enter public keywords for this message.'
                   : webQuery ? `Brave Search will receive your full question — ${webQuery}`
-                  : 'No web search planned. Auto looks for time-sensitive words like “latest” or “today”.'}
+                  : 'No search planned. Auto looks for recent news, YouTube or link requests.'}
               </span> : <label>Only these keywords go to Brave Search. Results are saved in chat.
                 <input className="kr-search" value={search} maxLength={250} placeholder="Public search keywords"
                   onChange={e => setSearch(e.target.value)} />
               </label>}
+              <small>If search fails, KARNA will answer without live results using one regular AI request.</small>
             </div>}
             <div className="kr-box">
               <textarea ref={ta} rows={1} value={text} placeholder="Message KARNA" aria-label="Message KARNA"
