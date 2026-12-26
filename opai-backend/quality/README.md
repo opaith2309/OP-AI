@@ -4,7 +4,7 @@ Deploy the API and React build together. Profile settings and votes use the exis
 
 Recall uses ten recent turns and up to two older pairs with overlapping words from the last 100 messages in that chat. Cross-chat retrieval still requires enabling Past chats.
 
-For optional public searches set BRAVE_SEARCH_API_KEY on the backend only and restart. Confirm your provider plan permits AI use and storage of snippets in history before enabling. Only keywords in the separate search field are sent to Brave on a manual send. Source excerpts and links are sent to Groq and saved with the answer. Test a normal question first, then a search, then reopen the conversation to verify links and ratings. With no key, searches return an error and ordinary chat stays available.
+For optional public searches set BRAVE_SEARCH_API_KEY on the backend only and restart. Confirm your provider plan permits AI use and storage of snippets in history before enabling. Manual search sends only the keywords typed in the separate field. Auto is an optional one-message setting. It checks the draft for time-sensitive words locally and previews the entire question before sending it to Brave. For private questions use public keywords or leave search off. Suggestions and retries do not automatically reuse search. Source excerpts and links are sent to Groq and saved with the answer. Test a normal question first, then a search, then reopen the conversation to verify links and ratings. With no key, searches return an error and ordinary chat stays available.
 
 ## Quality pilot
 

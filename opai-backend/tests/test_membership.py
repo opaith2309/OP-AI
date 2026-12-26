@@ -37,12 +37,12 @@ def test_ai_quota_persists_after_chat_delete(c,enabled,monkeypatch):
     monkeypatch.setattr(get_settings(),'ai_per_minute',100)
     monkeypatch.setattr(llm,'complete',lambda *args,**kwargs:'reply')
     cid=c.post('/karna/conversations',headers=A).json()['id']
-    for i in range(10):
+    for i in range(30):
         assert c.post(f'/karna/conversations/{cid}/messages',headers=A,json={'content':'hi'}).status_code==201
     assert c.post(f'/karna/conversations/{cid}/messages',headers=A,json={'content':'hi'}).status_code==429
     assert c.delete(f'/karna/conversations/{cid}',headers=A).status_code==204
     ratelimit._hits.clear()
-    assert c.get('/membership/usage',headers=A).json()['usage']['ai_day']==10
+    assert c.get('/membership/usage',headers=A).json()['usage']['ai_day']==30
     assert c.get('/membership/usage',headers=B).json()['usage']['ai_day']==0
 
 def test_mail_daily_monthly_and_disconnect(c,enabled,g,monkeypatch):
@@ -81,8 +81,8 @@ def test_atomic_ai_requests(c,enabled):
         try: service.consume_ai(UA); return True
         except HTTPException as e: assert e.status_code==429; return False
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results=list(pool.map(hit,range(20)))
-    assert sum(results)==10
+        results=list(pool.map(hit,range(40)))
+    assert sum(results)==30
 
 def test_pending_cleanup_and_account_export(c,enabled):
     from app.models import Document
@@ -100,3 +100,22 @@ def test_pending_cleanup_and_account_export(c,enabled):
     assert c.get('/me/export',headers=A).json()['membership']['historical_usage'][0]['used']==1
     assert c.delete('/me',headers=A).status_code==204
     assert c.get('/membership/usage',headers=A).json()['usage']['ai_day']==0
+
+
+@pytest.mark.parametrize('plan,limit', [('free', 30), ('pro', 80), ('pro_plus', 180)])
+def test_shared_ai_allowance(c, enabled, monkeypatch, plan, limit):
+    monkeypatch.setattr(get_settings(), 'ai_per_day', 300)
+    monkeypatch.setattr(service, 'now', lambda: datetime(2026, 12, 26, 12, tzinfo=timezone.utc))
+    assert c.get('/me', headers=B).status_code == 200
+    if plan != 'free':
+        grant = {'user_id': UB, 'plan': plan, 'days': 30}
+        assert c.post('/admin/membership/grant', headers=A, json=grant).status_code == 200
+    assert c.get('/membership/plans').json()['plans'][plan]['ai_day'] == limit
+    for _ in range(limit):
+        service.consume_ai(UB)
+    with pytest.raises(HTTPException) as denial:
+        service.consume_ai(UB)
+    assert denial.value.status_code == 429
+    snapshot = c.get('/membership/usage', headers=B).json()
+    assert snapshot['plan'] == plan
+    assert snapshot['usage']['ai_day'] == snapshot['limits']['ai_day'] == limit

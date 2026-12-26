@@ -1,5 +1,6 @@
 """Server-only plan catalogue and atomic durable usage counters."""
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from math import ceil
 from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -10,9 +11,9 @@ from .models import MembershipGrant, UsageCounter
 
 MIB = 1024 * 1024
 PLANS = {
-    'free': dict(price_inr=0, storage_bytes=100*MIB, max_file_bytes=5*MIB, emails_month=10, emails_day=5, ai_day=10),
-    'pro': dict(price_inr=29, storage_bytes=1024*MIB, max_file_bytes=25*MIB, emails_month=50, emails_day=10, ai_day=50),
-    'pro_plus': dict(price_inr=99, storage_bytes=5120*MIB, max_file_bytes=50*MIB, emails_month=500, emails_day=30, ai_day=150),
+    'free': dict(price_inr=0, storage_bytes=100*MIB, max_file_bytes=5*MIB, emails_month=10, emails_day=5, ai_day=30),
+    'pro': dict(price_inr=29, storage_bytes=1024*MIB, max_file_bytes=25*MIB, emails_month=50, emails_day=10, ai_day=80),
+    'pro_plus': dict(price_inr=99, storage_bytes=5120*MIB, max_file_bytes=50*MIB, emails_month=500, emails_day=30, ai_day=180),
 }
 
 def now():
@@ -48,13 +49,27 @@ def charge(db, uid, metric, period, limit):
         raise HTTPException(429, f'{metric.replace("_", " ").capitalize()} quota reached. Check your membership.')
     return result
 
+def next_reset(at):
+    return (at + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def consume_ai(uid):
     if not get_settings().membership_enabled:
         return
     at = now(); day, _ = periods(at)
     with SessionLocal.begin() as db:
-        plan = PLANS[effective(db, uid, at)[0]]
-        charge(db, uid, 'ai_day', day, min(plan['ai_day'],get_settings().ai_per_day))
+        name, _ = effective(db, uid, at)
+        limit = min(PLANS[name]['ai_day'], get_settings().ai_per_day)
+        try:
+            charge(db, uid, 'ai_day', day, limit)
+        except HTTPException as exc:
+            if exc.status_code != 429 or limit <= 0:
+                raise
+            reset = next_reset(at)
+            wait = ceil((reset - at).total_seconds())
+            raise HTTPException(429, f'Daily AI limit reached ({limit} shared requests). '
+                                f'Resets {reset:%d %b at 00:00 UTC}.',
+                                headers={'Retry-After': str(wait)}) from None
     return day
 
 def reserve_email(uid):
@@ -80,7 +95,7 @@ def snapshot(db, uid):
     return {'plan':name, 'expires_at':expiry.isoformat() if expiry else None,
             'limits':p, 'usage':{'ai_day':count(db,uid,'ai_day',day), 'email_day':count(db,uid,'email_day',day), 'email_month':count(db,uid,'email_month',month)},
             'quotas_enforced':get_settings().membership_enabled, 'paid_upgrades_available':False,
-            'period_timezone':'UTC', 'day':day, 'month':month}
+            'ai_resets_at':next_reset(at).isoformat(), 'period_timezone':'UTC', 'day':day, 'month':month}
 
 def lock_storage(db, uid):
     if db.bind.dialect.name == 'postgresql':

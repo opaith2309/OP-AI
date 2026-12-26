@@ -13,11 +13,11 @@ Base: `OPAI-with-admin-console.zip`. Existing auth, RAG, academic, Resume Lab, p
 ## Limits
 | Plan | List price / month | File quota | Per file | Email attempts / UTC month | Email attempts / UTC day | Shared AI requests / UTC day |
 |---|---:|---:|---:|---:|---:|---:|
-| Free | ₹0 | 100 MiB | 5 MiB | 10 | 5 | 10 |
-| Pro | ₹29 | 1 GiB | 25 MiB | 50 | 10 | 50 |
-| Pro+ | ₹99 | 5 GiB | 50 MiB | 500 | 30 | 150 |
+| Free | ₹0 | 100 MiB | 5 MiB | 10 | 5 | 30 |
+| Pro | ₹29 | 1 GiB | 25 MiB | 50 | 10 | 80 |
+| Pro+ | ₹99 | 5 GiB | 50 MiB | 500 | 30 | 180 |
 
-UI uses familiar MB/GB labels; implementation uses binary units. AI allowance is shared across all existing `ai_guard` routes (KARNA, Academics AI, Resume Lab AI, IIT Mail AI, Project AI, knowledge ingestion), not 10/50/150 per module. Quotas count reserved attempts, including failures, not only successful messages. Email counters reserve before sending; provider failures/ambiguous responses consume credits. Usage starts when enforcement is enabled, not retroactively. UTC calendar buckets reset naturally, and removing chat/mail history does not reset counters. Existing rolling AI and Gmail safety limits can reduce effective capacity. No rollover. Concurrent counters use conditional SQL upserts; storage reservations use transaction locks. Pending uploads count against file quota and can be removed after the signed PUT URL expires. Object storage only: extracted text, embeddings and structured database data retain existing separate limits. Current RAG and Resume Lab import size limits are unchanged.
+UI uses familiar MB/GB labels; implementation uses binary units. AI allowance is shared across KARNA, Academics AI, Resume Lab AI, IIT Mail AI, Project AI, attendance timetable extraction and research review. GitHub metadata imports and local knowledge uploads have separate request limits. Valid AI requests reserve a credit. Handled validation and provider errors return the reservation, including explicit stream errors. In-flight requests may temporarily reduce the available balance. Email counters reserve before sending; provider failures/ambiguous responses consume credits. Usage starts when enforcement is enabled, not retroactively. UTC calendar buckets reset naturally, and removing chat/mail history does not reset counters. Existing rolling AI and Gmail safety limits can reduce effective capacity. No rollover. Concurrent counters use conditional SQL upserts; storage reservations use transaction locks. Pending uploads count against file quota and can be removed after the signed PUT URL expires. Object storage only: extracted text, embeddings and structured database data retain existing separate limits. Current RAG and Resume Lab import size limits are unchanged.
 
 ## New API routes
 - GET `/membership/plans` public catalogue.

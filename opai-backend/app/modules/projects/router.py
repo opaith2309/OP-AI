@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ...core import llm, sse
 from ...core.auth import current_uid
-from ...core.ratelimit import ai_guard
+from ...core.ratelimit import ai_request, github_guard
 from ...db import get_db
 from ...models import Project
 from . import github, spec
@@ -127,8 +127,13 @@ def prompt(body: StepIn):
     return {"prompt": spec.build_prompt(body.step, p, body.tool or p["tool"])}
 
 
-@router.post("/generate/stream", dependencies=[Depends(ai_guard)])
-def generate(body: StepIn):
+@router.post("/generate/stream")
+def generate(body: StepIn, uid: str = Depends(current_uid)):
+    with ai_request(uid) as refund:
+        return _generate(body, refund)
+
+
+def _generate(body: StepIn, refund):
     """Stream the answer for one step. The final `done` event carries the extracted contract for the next steps."""
     p = body.project.model_dump()
     _check_step(p, body.step)
@@ -142,12 +147,13 @@ def generate(body: StepIn):
                 yield sse.event("delta", text=chunk)
             yield sse.event("done", contract=spec.extract_contract(body.step, text))
         except llm.AIUnavailable as e:
+            refund()
             yield sse.event("error", message=str(e))
 
     return sse.response(run())
 
 
-@router.post("/import/github", dependencies=[Depends(ai_guard)])
+@router.post("/import/github", dependencies=[Depends(github_guard)])
 def import_github(body: ImportIn):
     try:
         owner, repo = github.parse_repo(body.url)
