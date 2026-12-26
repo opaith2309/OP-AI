@@ -10,9 +10,10 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ...core import llm
 from ...core.config import get_settings
-from ...core.ratelimit import ai_guard
+from ...core.auth import current_uid
+from ...core.ratelimit import ai_request
 
-router = APIRouter(prefix="/attendance", tags=["attendance"], dependencies=[Depends(ai_guard)])
+router = APIRouter(prefix="/attendance", tags=["attendance"])
 
 MAX_SLOTS, MAX_SUBJECTS = 70, 30
 
@@ -162,7 +163,12 @@ def clean_timetable(data: dict) -> dict:
 
 # ---------- the route ----------
 @router.post("/timetable")
-def timetable(body: TimetableIn):
+def timetable(body: TimetableIn, uid: str = Depends(current_uid)):
+    with ai_request(uid):
+        return _timetable(body)
+
+
+def _timetable(body: TimetableIn):
     s = get_settings()
     if body.image:
         messages = [{"role": "system", "content": SYSTEM},

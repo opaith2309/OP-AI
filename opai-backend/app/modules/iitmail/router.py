@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ValidationError
 
 from ...core import llm
-from ...core.ratelimit import ai_guard
+from ...core.auth import current_uid
+from ...core.ratelimit import ai_request
 
-router = APIRouter(prefix="/iitmail/ai", tags=["iitmail-ai"], dependencies=[Depends(ai_guard)])
+router = APIRouter(prefix="/iitmail/ai", tags=["iitmail-ai"])
 
 SYSTEM = (
     "You write ONE personal sentence (sometimes two) for a student's research-internship email to a professor. "
@@ -57,7 +58,12 @@ def clean(text: str) -> str:
 
 
 @router.post("/lines")
-def lines(body: LinesIn):
+def lines(body: LinesIn, uid: str = Depends(current_uid)):
+    with ai_request(uid):
+        return _lines(body)
+
+
+def _lines(body: LinesIn):
     payload = body.model_dump()
     try:
         raw = llm.complete([{"role": "system", "content": SYSTEM},

@@ -1,5 +1,6 @@
 """Process-local per-account limits. Use shared storage for multi-worker deployments."""
 from collections import deque
+from contextlib import contextmanager
 from threading import Lock
 from time import monotonic
 from fastapi import Depends, HTTPException
@@ -10,19 +11,26 @@ _hits = {}
 _lock = Lock()
 
 
-def reserve_ai(uid):
+def _reserve_window(key, label):
     now = monotonic()
     s = get_settings()
     with _lock:
         for k in list(_hits):
             if not _hits[k] or now - _hits[k][-1] >= 86400:
                 del _hits[k]
-        q = _hits.setdefault(uid, deque())
+        q = _hits.setdefault(key, deque())
         while q and now - q[0] >= 86400:
             q.popleft()
-        if len(q) >= s.ai_per_day or sum(now - t < 60 for t in q) >= s.ai_per_minute:
-            raise HTTPException(429, 'AI usage limit reached. Try again later.')
+        if len(q) >= s.ai_per_day:
+            raise HTTPException(429, f'Rolling 24-hour {label} safety limit reached. Try again later.')
+        if sum(now - t < 60 for t in q) >= s.ai_per_minute:
+            raise HTTPException(429, f'Too many {label} requests. Try again in a minute.')
         q.append(now)
+    return now
+
+
+def reserve_ai(uid):
+    now = _reserve_window(uid, 'AI')
     from ..modules.membership.service import consume_ai
     try:
         return now, consume_ai(uid)
@@ -41,8 +49,28 @@ def refund_ai(uid, reservation):
     refund_plan(uid, day)
 
 
-def ai_guard(uid: str = Depends(current_uid)) -> str:
-    reserve_ai(uid)
+@contextmanager
+def ai_request(uid):
+    """Refund failed shared AI calls, including validation failures and explicit SSE errors."""
+    _attempt(uid, 'ai')
+    reservation = reserve_ai(uid)
+
+    def refund_once():
+        nonlocal reservation
+        if reservation is not None:
+            token, reservation = reservation, None
+            refund_ai(uid, token)
+
+    try:
+        yield refund_once
+    except BaseException:
+        refund_once()
+        raise
+
+
+def github_guard(uid: str = Depends(current_uid)):
+    # Metadata imports never call the model. Keep a separate request limit.
+    _reserve_window(('github', uid), 'GitHub import')
     return uid
 
 

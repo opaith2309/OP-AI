@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import '../shared/page.css';
 import './karna.css';
+import { autoQuery, sourceUrl } from './webSearch.js';
+import DailyQuota from './DailyQuota.jsx';
+import { isDailyLimit } from './quota.js';
+import Preferences from './Preferences.jsx';
 import Markdown from './Markdown.jsx';
 import SecondBrain, { localDate } from './SecondBrain.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -12,7 +16,7 @@ import { initTheme } from '../lib/theme.js';
 
 initTheme();
 
-const normalize = (m) => ({ id: m.id, r: m.role === 'assistant' ? 'ai' : 'me', t: m.content, sources: m.sources || [] });
+const normalize = (m) => ({ id: m.id, r: m.role === 'assistant' ? 'ai' : 'me', t: m.content, rating: m.rating, sources: m.sources || [] });
 
 const Ic = ({ d, children }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d ? <path d={d} /> : children}</svg>
@@ -82,34 +86,66 @@ export default function KarnaPage() {
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [text]);
 
+  const [preferences, setPreferences] = useState(false);
+  // null = off, string = explicit keywords, true = automatic for one manual send.
+  const [search, setSearch] = useState(null);
+  const webQuery = search === true ? autoQuery(text) : search?.trim();
+  const [voting, setVoting] = useState(false);
+  async function vote(m, choice) {
+    const rating = m.rating === choice ? null : choice;
+    setVoting(true);
+    try {
+      await api(`/karna/conversations/${cur}/feedback/${m.id}`, { method: 'PUT', body: { rating } });
+      setChats(prev => prev.map(chat => chat.id === cur ? {
+        ...chat, msgs: chat.msgs.map(row => row.id === m.id ? { ...row, rating } : row),
+      } : chat));
+    } catch (e) { setError(e.message); }
+    finally { setVoting(false); }
+  }
+
   const send = async (q) => {
     const v = (q ?? text).trim();
     if (!v || active.current || loading) return;
     if (v.length > 8000) { setError('Message is too long (8,000 characters maximum).'); return; }
+    if (q == null && (webQuery === null || (search !== null && search !== true && !webQuery))) {
+      setError('Enter public search keywords or turn off web search.');
+      return;
+    }
     const controller = new AbortController(); active.current = controller;
-    let id = cur;
-    setText(''); setError('');
+    const id = cur;
+    if (q == null) { setText(''); setSearch(null); }
+    setError('');
     setTyping({ id, question: v, full: '', shown: 0 });
     try {
-      if (!id) {
-        const c = await api('/karna/conversations', { method: 'POST' });
-        id = c.id; setCur(id); setChats(p => [{ ...c, msgs: [] }, ...p]);
-        setTyping(p => ({ ...p, id }));
-      }
-      const result = await stream(`/karna/conversations/${id}/stream`, { content: v, knowledge, memory, workspace_context: context, local_date: localDate() }, chunk => {
+      const path = id ? `/karna/conversations/${id}/stream` : '/karna/conversations/stream';
+      const result = await stream(path, {
+        content: v, web_query: q == null && webQuery ? webQuery : undefined, knowledge, memory, workspace_context: context, local_date: localDate(),
+        last_message_id: msgs.at(-1)?.id ?? null,
+      }, chunk => {
         setTyping(p => p ? { ...p, full: p.full + chunk, shown: p.shown + chunk.length } : p);
       }, controller.signal);
       const pair = result.messages.map(normalize);
-      setChats(p => p.map(c => c.id === id ? { ...c, title: c.title === 'New chat' ? v.slice(0,60) : c.title, msgs: [...c.msgs, ...pair] } : c));
+      if (!id) {
+        const created = { id: result.conversation_id, title: Array.from(v).slice(0, 60).join(''), msgs: pair };
+        setChats(p => [created, ...p]);
+        setCur(created.id);
+      } else {
+        setChats(p => p.map(c => c.id === id ? { ...c, msgs: [...c.msgs, ...pair] } : c));
+      }
     } catch (e) {
-      setText(v); setError(controller.signal.aborted ? 'Reply stopped. Reopen the conversation to check saved messages.' : e.message);
+      setText(draft => draft || v);
+      // Never attach the old query to a new draft typed during an in-flight request.
+      if (q == null && webQuery && !ta.current?.value && !controller.signal.aborted) {
+        setSearch(webQuery);
+      }
+      setError(controller.signal.aborted ? 'Reply stopped. Refresh to check whether it finished saving.' : e.message);
     } finally { active.current = null; setTyping(null); }
   };
-  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
-  const newChat = () => { if (active.current || loading) return; setCur(null); setText(''); setError(''); setOpen(false); ta.current?.focus(); };
+  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !active.current) { e.preventDefault(); send(); } };
+  const newChat = () => { if (active.current || loading) return; setCur(null); setSearch(null); setText(''); setError(''); setOpen(false); ta.current?.focus(); };
   const pick = async (id) => {
     if (active.current || loading) return;
-    setLoading(true); setError(''); setCur(id); setOpen(false);
+    setLoading(true); setError(''); setCur(id); setSearch(null); setOpen(false);
     try { const rows = await api(`/karna/conversations/${id}/messages`); setChats(p => p.map(c => c.id === id ? { ...c, msgs: rows.map(normalize) } : c)); }
     catch (e) { setError(e.message); setCur(null); }
     finally { setLoading(false); }
@@ -117,7 +153,7 @@ export default function KarnaPage() {
   const del = async (id) => {
     if (active.current || loading) return;
     setLoading(true);
-    try { await api(`/karna/conversations/${id}`, { method: 'DELETE' }); setChats(p => p.filter(c => c.id !== id)); if (cur === id) setCur(null); }
+    try { await api(`/karna/conversations/${id}`, { method: 'DELETE' }); setChats(p => p.filter(c => c.id !== id)); if (cur === id) { setCur(null); setSearch(null); } }
     catch (e) { setError(e.message); }
     finally { setLoading(false); }
   };
@@ -184,11 +220,17 @@ export default function KarnaPage() {
                     <div key={m.id} className={`kr-msg ${m.r}`}>
                       {m.r === 'ai' && <span className="kr-av"><img src="/assets/opai-emblem.png" alt="OPAI" width="34" height="31" decoding="async" /></span>}
                       <div className="b-wrap" style={{ flex: m.r === 'ai' ? 1 : undefined, minWidth: 0 }}>
-                        <div className="b">{m.r === 'ai' ? <Markdown t={m.t} /> : m.t}</div>
-                        {m.r === 'ai' && m.sources?.length > 0 && <div className="kr-sources"><span>Retrieved sources</span>{m.sources.map(s=><details key={s.label}><summary>[{s.label}] {s.title}{s.page ? ` · p. ${s.page}` : s.kind === 'memory' ? ' · past chat' : ''}</summary><p>{s.excerpt}</p></details>)}</div>}
+                        <div className="b">{m.r === 'ai' ? <Markdown t={m.t} sources={m.sources} /> : m.t}</div>
+                        {m.r === 'ai' && m.sources?.length > 0 && <div className="kr-sources"><span>Retrieved sources</span>{m.sources.map(s=><details key={s.label}><summary>[{s.label}] {s.title}{s.page ? ` · p. ${s.page}` : s.kind === 'memory' ? ' · past chat' : ''}</summary><p>{s.excerpt}</p>
+                          {sourceUrl(s) &&
+                            <a target="_blank" rel="noopener noreferrer" href={sourceUrl(s)}>Open source ↗</a>}</details>)}</div>}
                         {m.r === 'ai' && (
                           <div className="kr-acts">
                             <button type="button" onClick={() => copy(m)}>{copied === m.id ? 'Copied' : 'Copy'}</button>
+                            {['up', 'down'].map(choice => <button key={choice} type="button" disabled={voting}
+                              aria-pressed={m.rating === choice} onClick={() => vote(m, choice)}>
+                              {choice === 'up' ? 'Helpful' : 'Not helpful'}
+                            </button>)}
                             {i === msgs.length - 1 && !typing && <button type="button" onClick={() => regen(i)}>Ask again</button>}
                           </div>
                         )}
@@ -208,13 +250,32 @@ export default function KarnaPage() {
           </div>
 
           <div className="kr-comp">
+            <DailyQuota generating={Boolean(typing)} exhausted={isDailyLimit(error)} onAvailable={setError} />
             {error && <div className="kr-error" role="alert">{error} <button type="button" onClick={() => setError('')}>Dismiss</button></div>}
+            {preferences && <Preferences close={() => setPreferences(false)} />}
+            {search !== null && <div className="kr-web">
+              <label><input type="checkbox" checked={search === true}
+                onChange={e => setSearch(e.target.checked ? true : '')} /> Auto search for this message</label>
+              {search === true ? <span role="status">
+                {webQuery === null ? 'Switch off Auto and enter public keywords for this message.'
+                  : webQuery ? `Brave Search will receive your full question — ${webQuery}`
+                  : 'No web search planned. Auto looks for time-sensitive words like “latest” or “today”.'}
+              </span> : <label>Only these keywords go to Brave Search. Results are saved in chat.
+                <input className="kr-search" value={search} maxLength={250} placeholder="Public search keywords"
+                  onChange={e => setSearch(e.target.value)} />
+              </label>}
+            </div>}
             <div className="kr-box">
               <textarea ref={ta} rows={1} value={text} placeholder="Message KARNA" aria-label="Message KARNA"
                 onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
               {typing ? <button type="button" className="kr-send" aria-label="Stop reply" onClick={() => active.current?.abort()}><Ic d="M7 7h10v10H7z" /></button> : <button type="button" className="kr-send" aria-label="Send" onClick={() => send()} disabled={!text.trim() || loading}><Ic d="M12 19V5M5 12l7-7 7 7" /></button>}
             </div>
-            <div className="kr-tools"><button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label><button type="button" className={context.length?"sb-active":""} onClick={()=>setBrainOpen(true)}>Second Brain{context.length?` · ${context.length} selected`:""}</button>{context.length>0&&<button type="button" onClick={()=>setContext([])} aria-label="Turn off Second Brain">× Context</button>}</div>
+            <div className="kr-tools">
+              <button type="button" onClick={() => setPreferences(true)}>Personalize</button>
+              <button type="button" disabled={Boolean(typing)} aria-pressed={search !== null} onClick={() => setSearch(search === null ? '' : null)}>
+                {search === null ? 'Search web' : '× Web search'}
+              </button>
+              <button type="button" onClick={()=>{setLibraryOpen(true);loadLibrary();}}>＋ Add knowledge</button><label><input type="checkbox" checked={knowledge} onChange={e=>setKnowledge(e.target.checked)}/> Documents</label><label><input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)}/> Past chats</label><button type="button" className={context.length?"sb-active":""} onClick={()=>setBrainOpen(true)}>Second Brain{context.length?` · ${context.length} selected`:""}</button>{context.length>0&&<button type="button" onClick={()=>setContext([])} aria-label="Turn off Second Brain">× Context</button>}</div>
             <p className="kr-fine">Private account history · Relevant excerpts are sent to Groq. Verify important information.</p>
           </div>
         </section>

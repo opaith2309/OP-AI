@@ -1,16 +1,27 @@
-import { memo, useMemo, useState } from 'react';
+import { sourceUrl } from './webSearch.js';
+import { createContext, useContext, memo, useMemo, useState } from 'react';
 import { LINKS, parseMarkdown } from './markdown.js';
 import './markdown.css';
 
+const Sources = createContext([]);
+
+function Citation({ label }) {
+  const source = useContext(Sources).find(item => item.label === label);
+  const href = sourceUrl(source);
+  return href ? <a href={href} title={source.title} rel="noopener noreferrer" target="_blank">[{label}]</a>
+    : <span>[{label}]</span>;
+}
+
 /* Inline: `code`, **bold**, *italic*, [text](/internal-page), <br>. Only closed pairs match, so half-streamed
    text shows as plain characters until its closing mark arrives. Anything else is rendered as TEXT by React. */
-const TOKEN = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\s][^*\n]*\*|<br\s*\/?>)/i;
+const TOKEN = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\s][^*\n]*\*|\[S\d+\]|<br\s*\/?>)/i;
 
 function inline(s, k = '') {
   return s.split(TOKEN).map((p, i) => {
     if (!p) return null;
     const key = `${k}${i}`;
     let m;
+    if (/^\[S\d+\]$/.test(p)) return <Citation key={key} label={p.slice(1, -1)} />;
     if (/^<br\s*\/?>$/i.test(p)) return <br key={key} />;
     if (p.length > 2 && p.startsWith('`') && p.endsWith('`')) return <code key={key}>{p.slice(1, -1)}</code>;
     if ((m = p.match(/^\*\*([^*\n]+?)\*\*$/))) return <strong key={key}>{inline(m[1], `${key}.`)}</strong>;
@@ -73,9 +84,9 @@ function Block({ b }) {
   }
 }
 
-function Markdown({ t }) {
+function Markdown({ t, sources = [] }) {
   const blocks = useMemo(() => parseMarkdown(t), [t]);
-  return <div className="md">{blocks.map((b, i) => <Block key={i} b={b} />)}</div>;
+  return <Sources.Provider value={sources}><div className="md">{blocks.map((b, i) => <Block key={i} b={b} />)}</div></Sources.Provider>;
 }
 
 export default memo(Markdown);
